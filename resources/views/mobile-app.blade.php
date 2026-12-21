@@ -6,7 +6,7 @@
         <meta name="theme-color" content="#f5f2eb">
         <meta name="description" content="KanTen, aplikasi pemesanan makanan rumahan.">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>KanTen — Makanan Rumahan</title>
+        <title>KanTen</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
