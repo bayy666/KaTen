@@ -37,6 +37,7 @@ class DemoSessionController extends Controller
                 'nim' => $student->nim,
                 'name' => $student->name,
             ],
+            'csrfToken' => csrf_token(),
         ]);
     }
 
@@ -46,6 +47,9 @@ class DemoSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Berhasil keluar.']);
+        return response()->json([
+            'message' => 'Berhasil keluar.',
+            'csrfToken' => csrf_token(),
+        ]);
     }
 }

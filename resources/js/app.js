@@ -112,7 +112,12 @@ const storageKeys = {
 };
 const root = document.querySelector('#app-root');
 const toastRegion = document.querySelector('#toast-region');
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+let csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+function updateCsrfToken(token) {
+    csrfToken = token;
+    document.querySelector('meta[name="csrf-token"]').content = token;
+}
 
 function readStorage(key, fallback) {
     try {
@@ -750,17 +755,19 @@ function renderOrders() {
     return `
         ${topbar('Pesanan', { back: true })}
         <section class="screen orders-screen">
-            <div class="orders-heading">
-                <div><h1>Pesanan saya</h1><p>Pantau pesanan dan temukan kembali menu favoritmu.</p></div>
-                <span class="orders-heading-count">${state.orders.length} pesanan</span>
-            </div>
-            <div class="order-overview" aria-label="Ringkasan pesanan">
-                <button class="order-overview-card${state.filterStatus === 'Semua' ? ' is-selected' : ''}" type="button" data-order-filter="Semua" aria-pressed="${state.filterStatus === 'Semua'}">
-                    <span class="order-overview-icon">▤</span><span><strong>${state.orders.length}</strong><small>Total</small></span>
-                </button>
-                <button class="order-overview-card${state.filterStatus === 'Selesai' ? ' is-selected' : ''}" type="button" data-order-filter="Selesai" aria-pressed="${state.filterStatus === 'Selesai'}">
-                    <span class="order-overview-icon is-complete">✓</span><span><strong>${completedCount}</strong><small>Selesai</small></span>
-                </button>
+            <div class="orders-overview-header">
+                <div class="orders-heading">
+                    <div><h1>Pesanan saya</h1><p>Pantau pesanan dan temukan kembali menu favoritmu.</p></div>
+                    <span class="orders-heading-count">${state.orders.length} pesanan</span>
+                </div>
+                <div class="order-overview" aria-label="Ringkasan pesanan">
+                    <button class="order-overview-card${state.filterStatus === 'Semua' ? ' is-selected' : ''}" type="button" data-order-filter="Semua" aria-pressed="${state.filterStatus === 'Semua'}">
+                        <span class="order-overview-icon">▤</span><span><strong>${state.orders.length}</strong><small>Total</small></span>
+                    </button>
+                    <button class="order-overview-card${state.filterStatus === 'Selesai' ? ' is-selected' : ''}" type="button" data-order-filter="Selesai" aria-pressed="${state.filterStatus === 'Selesai'}">
+                        <span class="order-overview-icon is-complete">✓</span><span><strong>${completedCount}</strong><small>Selesai</small></span>
+                    </button>
+                </div>
             </div>
             <div class="order-list-heading"><h2>Riwayat pesanan</h2><span>${visibleOrders.length} ditampilkan</span></div>
             <div class="order-filter-row" aria-label="Filter status pesanan">${filters.map(([status, count]) => `
@@ -1028,6 +1035,7 @@ async function submitLogin(nim, password) {
             return;
         }
 
+        updateCsrfToken(payload.csrfToken);
         state.loginPending = false;
         state.loginAttempted = false;
         state.loginPassword = '';
@@ -1063,6 +1071,8 @@ async function logoutFromServer() {
             return;
         }
 
+        const payload = await response.json();
+        updateCsrfToken(payload.csrfToken);
         state.profile = { name: 'Alya Pratama', nim: '', phone: '' };
         state.loginNim = '';
         state.loginPassword = '';

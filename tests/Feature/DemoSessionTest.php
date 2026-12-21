@@ -2,16 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\Student;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class DemoSessionTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_valid_demo_credentials_start_a_session(): void
     {
-        config()->set('kanten.demo_nim', '26100000000');
-        config()->set('kanten.demo_password_hash', Hash::make('test-password'));
-        config()->set('kanten.demo_name', 'Contoh Pengguna');
+        $this->createStudent();
 
         $response = $this->postJson(route('demo.login'), [
             'nim' => '26100000000',
@@ -21,6 +23,7 @@ class DemoSessionTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('user.nim', '26100000000')
             ->assertJsonPath('user.name', 'Contoh Pengguna')
+            ->assertJsonPath('csrfToken', $this->app['session.store']->token())
             ->assertSessionHas('kanten_demo_user', [
                 'nim' => '26100000000',
                 'name' => 'Contoh Pengguna',
@@ -29,9 +32,7 @@ class DemoSessionTest extends TestCase
 
     public function test_invalid_demo_credentials_are_rejected_without_starting_a_session(): void
     {
-        config()->set('kanten.demo_nim', '26100000000');
-        config()->set('kanten.demo_password_hash', Hash::make('test-password'));
-        config()->set('kanten.demo_name', 'Contoh Pengguna');
+        $this->createStudent();
 
         $response = $this->postJson(route('demo.login'), [
             'nim' => '26100000000',
@@ -62,14 +63,13 @@ class DemoSessionTest extends TestCase
         ])->postJson(route('demo.logout'));
 
         $response->assertOk()
+            ->assertJsonPath('csrfToken', $this->app['session.store']->token())
             ->assertSessionMissing('kanten_demo_user');
     }
 
     public function test_login_attempts_are_rate_limited(): void
     {
-        config()->set('kanten.demo_nim', '26100000000');
-        config()->set('kanten.demo_password_hash', Hash::make('test-password'));
-        config()->set('kanten.demo_name', 'Contoh Pengguna');
+        $this->createStudent();
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson(route('demo.login'), [
@@ -84,5 +84,14 @@ class DemoSessionTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    private function createStudent(): Student
+    {
+        return Student::create([
+            'nim' => '26100000000',
+            'name' => 'Contoh Pengguna',
+            'password' => Hash::make('test-password'),
+        ]);
     }
 }
