@@ -2,52 +2,42 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class DemoSessionController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
+        $data = $request->validate([
             'nim' => ['required', 'string', 'max:24'],
-            'password' => ['required', 'string', 'max:128'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
-        $expectedNim = config('kanten.demo_nim');
-        $passwordHash = config('kanten.demo_password_hash');
-        $accountName = config('kanten.demo_name');
+        $student = Student::where('nim', trim($data['nim']))->first();
 
-        if (! is_string($expectedNim) || ! is_string($passwordHash) || ! is_string($accountName)
-            || $expectedNim === '' || $passwordHash === '' || $accountName === '') {
+        // Pesan error sengaja dibuat sama agar NIM yang terdaftar tidak bisa ditebak.
+        if (! $student || ! Hash::check($data['password'], $student->password)) {
             return response()->json([
-                'message' => 'Akun demo belum dikonfigurasi di server.',
-            ], 503);
-        }
-
-        $passwordMatches = Hash::check($validated['password'], $passwordHash);
-        $nimMatches = hash_equals($expectedNim, trim($validated['nim']));
-
-        if (! $passwordMatches || ! $nimMatches) {
-            throw ValidationException::withMessages([
-                'credentials' => ['NIM/NIP atau kata sandi tidak cocok. Periksa kembali, lalu coba lagi.'],
-            ]);
+                'message' => 'NIM/NIP atau kata sandi tidak cocok.',
+                'errors' => ['credentials' => ['NIM/NIP atau kata sandi tidak cocok.']],
+            ], 422);
         }
 
         $request->session()->regenerate();
-
-        $user = [
-            'nim' => $expectedNim,
-            'name' => $accountName,
-        ];
-
-        $request->session()->put('kanten_demo_user', $user);
+        $request->session()->put('kanten_demo_user', [
+            'nim' => $student->nim,
+            'name' => $student->name,
+        ]);
 
         return response()->json([
-            'message' => 'Berhasil masuk.',
-            'user' => $user,
+            'user' => [
+                'nim' => $student->nim,
+                'name' => $student->name,
+            ],
+            'csrfToken' => csrf_token(),
         ]);
     }
 
@@ -59,6 +49,7 @@ class DemoSessionController extends Controller
 
         return response()->json([
             'message' => 'Berhasil keluar.',
+            'csrfToken' => csrf_token(),
         ]);
     }
 }

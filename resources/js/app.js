@@ -112,7 +112,12 @@ const storageKeys = {
 };
 const root = document.querySelector('#app-root');
 const toastRegion = document.querySelector('#toast-region');
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+let csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+function updateCsrfToken(token) {
+    csrfToken = token;
+    document.querySelector('meta[name="csrf-token"]').content = token;
+}
 
 function readStorage(key, fallback) {
     try {
@@ -317,12 +322,16 @@ function menuReviews(item) {
             name: order.review.name || 'Pembeli KanTen',
             rating: order.review.rating,
             comment: order.review.comment,
+            reviewedAt: order.review.reviewedAt ?? order.createdAt ?? '',
             verified: true,
-        }));
+        }))
+        .sort((first, second) => (
+            (Date.parse(second.reviewedAt) || 0) - (Date.parse(first.reviewedAt) || 0)
+        ));
 
     return [
-        { name: item.reviewName, rating: item.rating, comment: item.review, verified: false },
         ...savedReviews,
+        { name: item.reviewName, rating: item.rating, comment: item.review, verified: false },
     ];
 }
 
@@ -361,7 +370,7 @@ function topbar(title, options = {}) {
         ? `<button class="back-button" type="button" data-action="back" aria-label="Kembali">‹</button>`
         : '';
     const right = options.cart
-        ? `<button class="cart-shortcut" type="button" data-action="open-cart" aria-label="Buka keranjang">${icon('cart')}<span>${cartCount()}</span><span class="cart-shortcut-count">${cartCount()} item</span></button>`
+        ? `<button class="cart-shortcut" type="button" data-action="open-cart" aria-label="Buka keranjang, ${cartCount()} item">${icon('cart')}<span class="cart-shortcut-count">${cartCount()}</span></button>`
         : '';
     const brand = options.brand ? '<span class="brand-text">KanTen</span>' : '';
 
@@ -418,7 +427,7 @@ function renderHome() {
     });
 
     return `
-        ${topbar('Makanan rumahan', { brand: true, cart: true })}
+        ${topbar('', { brand: true, cart: true })}
         <section class="screen screen-home">
             <div class="welcome-row">
                 <div class="welcome-copy"><small>Selamat datang kembali,</small><strong>${escapeHtml(state.profile.name || 'Alya Pratama')}</strong></div>
@@ -488,7 +497,7 @@ function renderDetail() {
                 <span aria-live="polite">${currentQuantity}</span>
                 <button type="button" data-action="quick-add" aria-label="Tambah satu" ${cartQuantity + currentQuantity >= item.stock ? 'disabled' : ''}>＋</button>
             </div>
-            <button class="primary-button" type="button" data-action="add-detail" ${item.stock === 0 || cartQuantity >= item.stock ? 'disabled' : ''}>Tambah ke keranjang</button>
+            <button class="primary-button${currentQuantity >= 1 ? ' is-ready' : ''}" type="button" data-action="add-detail" ${item.stock === 0 || cartQuantity >= item.stock ? 'disabled' : ''}>Tambah ke keranjang</button>
         </div>
     `;
 }
@@ -732,39 +741,33 @@ function renderOrders() {
         if (state.filterStatus === 'Semua') {
             return true;
         }
-        if (state.filterStatus === 'Berjalan') {
-            return ['Diproses', 'Siap diambil'].includes(order.status);
-        }
 
         return order.status === state.filterStatus;
     });
-    const processingCount = state.orders.filter((order) => ['Diproses', 'Siap diambil'].includes(order.status)).length;
     const completedCount = state.orders.filter((order) => order.status === 'Selesai').length;
     const filters = [
         ['Semua', state.orders.length],
-        ['Berjalan', processingCount],
         ['Diproses', state.orders.filter((order) => order.status === 'Diproses').length],
         ['Siap diambil', state.orders.filter((order) => order.status === 'Siap diambil').length],
         ['Selesai', completedCount],
     ];
 
     return `
-        ${topbar('Pesanan')}
+        ${topbar('Pesanan', { back: true })}
         <section class="screen orders-screen">
-            <div class="orders-heading">
-                <div><h1>Pesanan saya</h1><p>Pantau pesanan dan temukan kembali menu favoritmu.</p></div>
-                <span class="orders-heading-count">${state.orders.length} pesanan</span>
-            </div>
-            <div class="order-overview" aria-label="Ringkasan pesanan">
-                <button class="order-overview-card${state.filterStatus === 'Semua' ? ' is-selected' : ''}" type="button" data-order-filter="Semua" aria-pressed="${state.filterStatus === 'Semua'}">
-                    <span class="order-overview-icon">▤</span><span><strong>${state.orders.length}</strong><small>Total</small></span>
-                </button>
-                <button class="order-overview-card${state.filterStatus === 'Berjalan' ? ' is-selected' : ''}" type="button" data-order-filter="Berjalan" aria-pressed="${state.filterStatus === 'Berjalan'}">
-                    <span class="order-overview-icon is-warm">◷</span><span><strong>${processingCount}</strong><small>Berjalan</small></span>
-                </button>
-                <button class="order-overview-card${state.filterStatus === 'Selesai' ? ' is-selected' : ''}" type="button" data-order-filter="Selesai" aria-pressed="${state.filterStatus === 'Selesai'}">
-                    <span class="order-overview-icon is-complete">✓</span><span><strong>${completedCount}</strong><small>Selesai</small></span>
-                </button>
+            <div class="orders-overview-header">
+                <div class="orders-heading">
+                    <div><h1>Pesanan saya</h1><p>Pantau pesanan dan temukan kembali menu favoritmu.</p></div>
+                    <span class="orders-heading-count">${state.orders.length} pesanan</span>
+                </div>
+                <div class="order-overview" aria-label="Ringkasan pesanan">
+                    <button class="order-overview-card${state.filterStatus === 'Semua' ? ' is-selected' : ''}" type="button" data-order-filter="Semua" aria-pressed="${state.filterStatus === 'Semua'}">
+                        <span class="order-overview-icon">▤</span><span><strong>${state.orders.length}</strong><small>Total</small></span>
+                    </button>
+                    <button class="order-overview-card${state.filterStatus === 'Selesai' ? ' is-selected' : ''}" type="button" data-order-filter="Selesai" aria-pressed="${state.filterStatus === 'Selesai'}">
+                        <span class="order-overview-icon is-complete">✓</span><span><strong>${completedCount}</strong><small>Selesai</small></span>
+                    </button>
+                </div>
             </div>
             <div class="order-list-heading"><h2>Riwayat pesanan</h2><span>${visibleOrders.length} ditampilkan</span></div>
             <div class="order-filter-row" aria-label="Filter status pesanan">${filters.map(([status, count]) => `
@@ -856,7 +859,7 @@ function renderReviewSuccess() {
 
 function renderProfile() {
     return `
-        ${topbar('Profil Saya')}
+        ${topbar('Profil Saya', { back: true })}
         <section class="screen profile-screen">
             <h1 class="page-title">Profil Saya</h1>
             <div class="profile-top">
@@ -1032,6 +1035,7 @@ async function submitLogin(nim, password) {
             return;
         }
 
+        updateCsrfToken(payload.csrfToken);
         state.loginPending = false;
         state.loginAttempted = false;
         state.loginPassword = '';
@@ -1067,6 +1071,8 @@ async function logoutFromServer() {
             return;
         }
 
+        const payload = await response.json();
+        updateCsrfToken(payload.csrfToken);
         state.profile = { name: 'Alya Pratama', nim: '', phone: '' };
         state.loginNim = '';
         state.loginPassword = '';
@@ -1436,6 +1442,7 @@ function submitReview() {
         comment: state.reviewComment.trim(),
         itemId: item.id,
         name: state.profile.name,
+        reviewedAt: new Date().toISOString(),
     };
     state.reviewProductName = item.name;
     writeStorage(storageKeys.orders, state.orders);
