@@ -1,4 +1,4 @@
-const menuItems = [
+    const menuItems = [
     {
         id: 'nasi-goreng',
         name: 'Nasi Goreng',
@@ -13,6 +13,7 @@ const menuItems = [
         reviewName: 'Dina',
         review: 'Porsinya pas, telurnya enak, dan cepat siap.',
         rating: 5,
+        chili: true,
         customization: {
             label: 'Level pedas',
             options: ['Tidak pedas', 'Sedang', 'Pedas'],
@@ -102,10 +103,38 @@ const menuItems = [
 ];
 
 const categories = ['Semua', 'Makanan', 'Minuman', 'Snack'];
+const chiliPricing = {
+    max: 15,
+    free: 5,
+    firstPaidCount: 6,
+    firstPaidPrice: 1000,
+    additionalPrice: 500,
+};
+const heroSlides = [
+    {
+        itemId: 'nasi-goreng',
+        eyebrow: 'PILIHAN HARI INI',
+        title: 'Bekal semangat kuliah hari ini.',
+        description: 'Cari hidangan favorit dari warung kampus.',
+    },
+    {
+        itemId: 'mie-ayam',
+        eyebrow: 'JEDA KULIAH',
+        title: 'Menu favorit, tinggal pilih.',
+        description: 'Lihat pilihan makanan dan pesan dengan mudah.',
+    },
+    {
+        itemId: 'risol-mayo',
+        eyebrow: 'TEMAN BELAJAR',
+        title: 'Isi energi di sela kegiatan.',
+        description: 'Temukan makanan dan camilan dari kantin kampus.',
+    },
+];
 const storageKeys = {
     cart: 'kanten-app-cart-v2',
     cartNotes: 'kanten-app-cart-notes-v2',
     cartOptions: 'kanten-app-cart-options-v1',
+    cartFulfilments: 'kanten-app-cart-fulfilments-v1',
     legacyCartSpice: 'kanten-app-cart-spice-v1',
     orders: 'kanten-app-orders-v2',
     profile: 'kanten-app-profile-v2',
@@ -158,8 +187,24 @@ function validCartOptions(value) {
     return Object.fromEntries(
         Object.entries(value).filter(([id, option]) => {
             const item = getMenuItem(cartProductId(id));
-            return item && item.customization?.options.includes(option);
+            return item && (
+                (item.chili && validChiliCount(option))
+                || item.customization?.options.includes(option)
+            );
         }),
+    );
+}
+
+function validCartFulfilments(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return {};
+    }
+
+    return Object.fromEntries(
+        Object.entries(value).filter(([store, fulfilment]) => (
+            menuItems.some((item) => item.seller === store)
+            && ['Makan di tempat', 'Take away'].includes(fulfilment)
+        )),
     );
 }
 
@@ -176,6 +221,7 @@ function validOrder(order) {
             && menuItems.some((menuItem) => menuItem.id === item.id)
             && Number.isInteger(item.quantity)
             && item.quantity > 0
+            && (item.chiliCount === undefined || validChiliCount(item.chiliCount))
         ))
         && (order.review === undefined || (
             order.review
@@ -198,11 +244,13 @@ const state = {
     activeTab: 'Beranda',
     category: 'Semua',
     search: '',
+    selectedStore: null,
+    heroSlide: 0,
     selectedItem: null,
-    selectedQuantity: 0,
-    selectedOption: '',
-    itemNote: '',
-    fulfilment: 'Makan di tempat',
+    selectedChilies: 0,
+    selectedNote: '',
+    menuDrafts: {},
+    cartFulfilments: {},
     paymentState: 'pending',
     pendingGroups: [],
     pendingPayment: 0,
@@ -252,6 +300,39 @@ function getMenuItem(id) {
     return menuItems.find((item) => item.id === id) ?? null;
 }
 
+function validChiliCount(value) {
+    return Number.isInteger(value) && value >= 0 && value <= chiliPricing.max;
+}
+
+function chiliSurcharge(count) {
+    if (count <= chiliPricing.free) {
+        return 0;
+    }
+
+    return chiliPricing.firstPaidPrice
+        + (count - chiliPricing.firstPaidCount) * chiliPricing.additionalPrice;
+}
+
+function chiliSummary(count) {
+    const surcharge = chiliSurcharge(count);
+    return `${count} cabai${surcharge > 0 ? ` · tambahan ${rupiah(surcharge)}` : ''}`;
+}
+
+function chiliOption(count) {
+    const label = count === 0 ? 'Tanpa cabai' : `${count} cabai`;
+
+    return `
+        <label class="chili-option">
+            <input type="radio" name="chili-level" value="${count}" data-chili-level="${count}" ${state.selectedChilies === count ? 'checked' : ''}>
+            <span><strong>${label}</strong><small>${rupiah(chiliSurcharge(count))}</small></span>
+        </label>
+    `;
+}
+
+function itemUnitPrice(item) {
+    return item.price + (item.chili ? chiliSurcharge(item.chiliCount ?? 0) : 0);
+}
+
 function cartProductId(lineId) {
     return lineId.split('::', 1)[0];
 }
@@ -266,12 +347,16 @@ function itemCartQuantity(itemId) {
     ), 0);
 }
 
+function itemRemainingStock(item) {
+    return Math.max(0, item.stock - itemCartQuantity(item.id));
+}
+
 function cartCount() {
     return Object.values(state.cart).reduce((sum, quantity) => sum + quantity, 0);
 }
 
 function cartSubtotal() {
-    return cartItems().reduce((sum, item) => sum + item.price * item.quantity, 0);
+    return cartItems().reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0);
 }
 
 function cartItems() {
@@ -279,11 +364,14 @@ function cartItems() {
         .map(([lineId, quantity]) => {
             const id = cartProductId(lineId);
             const item = getMenuItem(id);
+            const customization = state.cartOptions?.[lineId] ?? item?.customization?.default ?? '';
+            const chiliCount = item?.chili && validChiliCount(customization) ? customization : 0;
             return item ? {
                 ...item,
                 lineId,
                 quantity,
-                customization: state.cartOptions?.[lineId] ?? item.customization?.default ?? '',
+                customization: item.chili ? '' : customization,
+                chiliCount,
                 note: state.cartNotes?.[lineId] ?? '',
             } : null;
         })
@@ -296,7 +384,12 @@ function groupedCart() {
         if (group) {
             group.items.push(item);
         } else {
-            groups.push({ store: item.seller, eta: item.eta, items: [item] });
+            groups.push({
+                store: item.seller,
+                eta: item.eta,
+                fulfilment: state.cartFulfilments[item.seller] ?? 'Makan di tempat',
+                items: [item],
+            });
         }
         return groups;
     }, []);
@@ -331,6 +424,29 @@ function menuRating(item) {
     const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
 
     return { count: reviews.length, average: average.toFixed(1), reviews };
+}
+
+function getRestaurants() {
+    const sellers = [...new Set(menuItems.map((item) => item.seller))];
+
+    return sellers.map((name) => {
+        const items = menuItems.filter((item) => item.seller === name);
+        const reviews = items.flatMap((item) => menuRating(item).reviews);
+        const ratingTotal = reviews.reduce((sum, review) => sum + review.rating, 0);
+
+        return {
+            name,
+            items,
+            image: items[0].image,
+            imageAlt: items[0].imageAlt,
+            categories: [...new Set(items.map((item) => item.category))],
+            average: (ratingTotal / reviews.length).toFixed(1),
+            reviewCount: reviews.length,
+            eta: Math.min(...items.map((item) => item.eta)),
+            startingPrice: Math.min(...items.map((item) => item.price)),
+            availableCount: items.filter((item) => item.stock > 0).length,
+        };
+    });
 }
 
 function ratingSummary(item) {
@@ -369,7 +485,7 @@ function topbar(title, options = {}) {
 }
 
 function bottomNav(activeTab) {
-    if (!['home', 'orders', 'profile'].includes(state.view)) {
+    if (!['home', 'store', 'orders', 'profile'].includes(state.view)) {
         return '';
     }
 
@@ -386,66 +502,185 @@ function bottomNav(activeTab) {
     `).join('')}</nav>`;
 }
 
-function menuCard(item) {
-    const availability = item.stock > 0 ? `${item.stock} porsi tersedia` : 'Habis';
+function storeMenuCard(item) {
+    const quantity = itemCartQuantity(item.id);
+    const remainingStock = itemRemainingStock(item);
 
     return `
-        <article class="food-card">
-            <button class="food-card-image-button" type="button" data-item="${item.id}" aria-label="Lihat ${escapeHtml(item.name)}">
-                <img src="${item.image}" alt="${escapeHtml(item.imageAlt)}" loading="lazy">
-                <span class="menu-image-badge${item.stock === 0 ? ' is-sold-out' : ''}">${item.stock > 0 ? 'Menu tersedia' : 'Segera hadir'}</span>
+        <article class="store-menu-card">
+            <button class="store-menu-open" type="button" data-item="${item.id}" aria-label="Lihat detail menu ${escapeHtml(item.name)}">
+                <span class="store-menu-image">
+                    <img src="${item.image}" alt="" loading="lazy">
+                </span>
+                <span class="store-menu-copy">
+                    <strong>${escapeHtml(item.name)}</strong>
+                    <span class="store-menu-description">${escapeHtml(item.description)}</span>
+                    <span class="store-menu-meta">
+                        <strong>${rupiah(item.price)}</strong>
+                        <span class="store-menu-stock${remainingStock === 0 ? ' is-sold-out' : ''}">${remainingStock > 0 ? 'Tersedia' : 'Habis'}</span>
+                    </span>
+                    <span class="store-menu-remaining" aria-live="polite">${remainingStock > 0 ? `Sisa stok: ${remainingStock} porsi` : 'Stok habis'}</span>
+                </span>
             </button>
-            <h3 class="food-card-name">${escapeHtml(item.name)}</h3>
-            <p class="food-card-seller">${escapeHtml(item.seller)}</p>
-            <div class="food-card-rating">${ratingSummary(item)}</div>
-            <div class="food-card-price-row">
-                <span class="food-card-price">${rupiah(item.price)}</span>
-                <button class="mini-button" type="button" data-item="${item.id}">Lihat menu</button>
-            </div>
-            <div class="food-card-bottom">
-                <p class="food-card-availability">${availability}</p>
-                <p class="food-card-eta">${item.stock > 0 ? `Siap ± ${item.eta} menit` : 'Belum bisa dipesan'}</p>
+            <div class="store-menu-quantity" role="group" aria-label="Jumlah ${escapeHtml(item.name)} di keranjang">
+                ${item.chili
+                    ? `<button class="store-menu-customize" type="button" data-item="${item.id}">Atur cabai</button>`
+                    : ''}
+                ${quantity === 0
+                    ? `<button class="store-menu-add" type="button" data-store-quantity="1" data-id="${item.id}" aria-label="Tambah ${escapeHtml(item.name)}" ${remainingStock === 0 ? 'disabled' : ''}>+</button>`
+                    : `<div class="store-menu-stepper">
+                        <button class="store-menu-minus" type="button" data-store-quantity="-1" data-id="${item.id}" aria-label="Kurangi ${escapeHtml(item.name)}">−</button>
+                        <span aria-live="polite">${quantity}</span>
+                        <button class="store-menu-plus" type="button" data-store-quantity="1" data-id="${item.id}" aria-label="Tambah ${escapeHtml(item.name)}" ${remainingStock === 0 || quantity >= 99 ? 'disabled' : ''}>+</button>
+                    </div>`}
             </div>
         </article>
     `;
 }
 
+function restaurantCard(restaurant) {
+    const stars = '★'.repeat(Math.round(Number(restaurant.average)))
+        + '☆'.repeat(5 - Math.round(Number(restaurant.average)));
+
+    return `
+        <button class="restaurant-card" type="button" data-store="${escapeHtml(restaurant.name)}" aria-label="Lihat menu ${escapeHtml(restaurant.name)}">
+            <span class="restaurant-card-image">
+                <img src="${restaurant.image}" alt="${escapeHtml(restaurant.imageAlt)}" loading="lazy">
+                <span class="restaurant-card-menu-count">${restaurant.items.length} menu</span>
+            </span>
+            <span class="restaurant-card-content">
+                <span class="restaurant-card-name">${escapeHtml(restaurant.name)}</span>
+                <span class="restaurant-card-categories">${restaurant.categories.map(escapeHtml).join(' · ')}</span>
+                <span class="restaurant-card-rating"><span class="food-rating-stars" aria-hidden="true">${stars}</span><span>${restaurant.average}</span><span>(${restaurant.reviewCount} ulasan)</span></span>
+                <span class="restaurant-card-details"><span>Siap ± ${restaurant.eta} menit</span><span>Mulai ${rupiah(restaurant.startingPrice)}</span></span>
+                <span class="restaurant-card-link">Lihat menu <span aria-hidden="true">→</span></span>
+            </span>
+        </button>
+    `;
+}
+
+function renderHeroSlide(slide, index) {
+    const item = getMenuItem(slide.itemId);
+    const isActive = state.heroSlide === index;
+
+    return `
+        <img class="home-hero-image${isActive ? ' is-active' : ''}" src="${item.image}" alt="" aria-hidden="true" ${isActive ? 'fetchpriority="high"' : 'loading="lazy"'}>
+        <div class="home-hero-content${isActive ? ' is-active' : ''}" aria-hidden="${!isActive}"${isActive ? '' : ' inert'}>
+            <span class="home-hero-eyebrow">${slide.eyebrow}</span>
+            <h1>${slide.title}</h1>
+            <p>${slide.description}</p>
+            <button class="home-hero-button" type="button" data-action="scroll-restaurants">Lihat warung <span aria-hidden="true">→</span></button>
+        </div>
+    `;
+}
+
 function renderHome() {
-    const visibleItems = menuItems.filter((item) => {
-        const matchesCategory = state.category === 'Semua' || item.category === state.category;
-        const matchesSearch = `${item.name} ${item.seller}`.toLocaleLowerCase('id-ID').includes(state.search.toLocaleLowerCase('id-ID'));
+    const query = state.search.toLocaleLowerCase('id-ID');
+    const allRestaurants = getRestaurants();
+    const visibleRestaurants = allRestaurants.filter((restaurant) => {
+        const matchesCategory = state.category === 'Semua'
+            || restaurant.items.some((item) => item.category === state.category);
+        const matchesSearch = `${restaurant.name} ${restaurant.items.map((item) => item.name).join(' ')}`
+            .toLocaleLowerCase('id-ID')
+            .includes(query);
         return matchesCategory && matchesSearch;
     });
 
     return `
-        ${topbar('Makanan rumahan', { brand: true, cart: true })}
+        ${topbar('', { brand: true, cart: true })}
         <section class="screen screen-home">
             <div class="welcome-row">
                 <div class="welcome-copy"><small>Selamat datang kembali,</small><strong>${escapeHtml(state.profile.name || 'Alya Pratama')}</strong></div>
                 <button class="profile-avatar" type="button" data-tab="Profil" aria-label="Buka profil">${escapeHtml((state.profile.name || 'A').charAt(0).toUpperCase())}</button>
             </div>
-            <section class="home-hero" aria-label="Pilihan menu rumahan">
-                <img src="${menuItems[0].image}" alt="" fetchpriority="high">
-                <div class="home-hero-content">
-                    <span class="home-hero-eyebrow">HANGAT DARI DAPUR PILIHAN</span>
-                    <h1>Rasa rumahan,<br>siap menemani harimu.</h1>
-                    <p>Pilih menu favoritmu dan pesan dengan mudah.</p>
-                    <button class="home-hero-button" type="button" data-action="scroll-menu">Jelajahi menu <span aria-hidden="true">→</span></button>
+            <section class="home-hero" aria-label="Rekomendasi menu kampus">
+                ${heroSlides.map(renderHeroSlide).join('')}
+                <div class="home-hero-dots" role="group" aria-label="Pilih banner">
+                    ${heroSlides.map((slide, index) => `
+                        <button class="home-hero-dot${state.heroSlide === index ? ' is-active' : ''}" type="button" data-slide="${index}" aria-label="Banner ${index + 1}" aria-current="${state.heroSlide === index ? 'true' : 'false'}"></button>
+                    `).join('')}
                 </div>
             </section>
-            <label class="search-field">${icon('search')}<input type="search" data-search placeholder="Cari makanan atau warung" value="${escapeHtml(state.search)}" aria-label="Cari makanan atau warung"></label>
+            <label class="search-field">${icon('search')}<input type="search" data-search placeholder="Cari restoran atau makanan" value="${escapeHtml(state.search)}" aria-label="Cari restoran atau makanan"></label>
             <span class="field-label">Jelajahi kategori</span>
             <div class="category-row">${categories.map((category) => `
                 <button class="category-chip${state.category === category ? ' is-active' : ''}" type="button" data-category="${category}">${category}</button>
             `).join('')}</div>
-            <div class="catalogue-heading" id="catalogue">
-                <div><h2 class="catalogue-title">Menu pilihan</h2><p>Temukan hidangan favorit dari warung pilihan.</p></div>
-                <span>${visibleItems.length} menu</span>
+            <div class="catalogue-heading" id="restaurant-catalogue">
+                <div><h2 class="catalogue-title">Warung & restoran</h2><p>Pilih tempat makan untuk melihat menu yang tersedia.</p></div>
+                <span>${visibleRestaurants.length} tempat</span>
             </div>
-            <div class="food-grid">${visibleItems.length ? visibleItems.map(menuCard).join('') : '<p class="empty-list">Menu tidak ditemukan.</p>'}</div>
+            <div class="restaurant-grid">${visibleRestaurants.length ? visibleRestaurants.map(restaurantCard).join('') : '<p class="empty-list">Restoran tidak ditemukan.</p>'}</div>
         </section>
         ${bottomNav('Beranda')}
     `;
+}
+
+function renderStore() {
+    const restaurant = getRestaurants().find((entry) => entry.name === state.selectedStore);
+    if (!restaurant) {
+        state.selectedStore = null;
+        state.view = 'home';
+        return renderHome();
+    }
+
+    return `
+        ${topbar('', { back: true, brand: true, cart: true })}
+        <section class="screen screen-store${cartCount() > 0 ? ' has-cart' : ''}">
+            <section class="store-banner" aria-label="${escapeHtml(restaurant.name)}">
+                <img src="${restaurant.image}" alt="${escapeHtml(restaurant.imageAlt)}" fetchpriority="high">
+                <div class="store-banner-copy">
+                    <small>WARUNG KANTIN KAMPUS</small>
+                    <h1>${escapeHtml(restaurant.name)}</h1>
+                </div>
+            </section>
+            <div class="store-summary">
+                <div class="store-categories">${restaurant.categories.map(escapeHtml).join(' · ')}</div>
+                <div class="store-facts">
+                    <span><span class="food-rating-stars" aria-hidden="true">★</span> ${restaurant.average} (${restaurant.reviewCount} ulasan)</span>
+                    <span>Siap ± ${restaurant.eta} menit</span>
+                </div>
+            </div>
+            <div class="store-menu-heading">
+                <div><h2>Menu</h2><p>Pilih makanan yang ingin kamu pesan.</p></div>
+                <span>${restaurant.items.length} menu</span>
+            </div>
+            <div class="store-menu-list">${restaurant.items.map(storeMenuCard).join('')}</div>
+        </section>
+        ${cartCount() > 0 ? `
+            <div class="store-cart-bar">
+                <div><small>${cartCount()} item di keranjang</small><strong>${rupiah(cartSubtotal())}</strong></div>
+                <button class="primary-button" type="button" data-action="open-cart">Checkout</button>
+            </div>
+        ` : ''}
+        ${bottomNav('Beranda')}
+    `;
+}
+
+function setHeroSlide(index) {
+    state.heroSlide = (index + heroSlides.length) % heroSlides.length;
+    root.querySelectorAll('.home-hero-image').forEach((image, imageIndex) => {
+        image.classList.toggle('is-active', imageIndex === state.heroSlide);
+    });
+    root.querySelectorAll('.home-hero-content').forEach((content, contentIndex) => {
+        const isActive = contentIndex === state.heroSlide;
+        content.classList.toggle('is-active', isActive);
+        content.setAttribute('aria-hidden', String(!isActive));
+        content.toggleAttribute('inert', !isActive);
+    });
+    root.querySelectorAll('.home-hero-dot').forEach((dot, dotIndex) => {
+        const isActive = dotIndex === state.heroSlide;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-current', String(isActive));
+    });
+}
+
+function advanceHeroSlide() {
+    if (document.hidden || !root.querySelector('.home-hero') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    setHeroSlide(state.heroSlide + 1);
 }
 
 function renderDetail() {
@@ -455,61 +690,65 @@ function renderDetail() {
         return renderHome();
     }
 
-    const rating = menuRating(item);
-    const currentQuantity = state.selectedQuantity;
-    const cartQuantity = itemCartQuantity(item.id);
-    const customization = item.customization;
+    const chiliCount = item.chili ? state.selectedChilies : 0;
+    const chiliExtra = item.chili ? chiliSurcharge(chiliCount) : 0;
+    const unitPrice = item.price + chiliExtra;
+    const remainingStock = itemRemainingStock(item);
 
     return `
         ${topbar(`Detail Menu${item.name === 'Nasi Goreng' ? '' : ` — ${item.name}`}`, { back: true })}
         <section class="screen">
             <img class="detail-image" src="${item.image}" alt="${escapeHtml(item.imageAlt)}">
-            <div class="detail-heading-row"><div><h1>${escapeHtml(item.name)}</h1><div class="detail-rating">${ratingSummary(item)}</div></div><span class="detail-price">${rupiah(item.price)}</span></div>
-            <p class="detail-description">${escapeHtml(item.seller)} · sisa ${item.stock}<br>${escapeHtml(item.description)}</p>
-            <p class="detail-meta">${item.stock > 0 ? `${item.stock} antrean · siap ± ${item.eta} menit` : 'Menu sedang habis'}</p>
-            ${customization ? `
-                <span class="section-label">${escapeHtml(customization.label)}</span>
-                <div class="spice-options" role="group" aria-label="${escapeHtml(customization.label)}">${customization.options.map((option) => `<button class="spice-option${state.selectedOption === option ? ' is-selected' : ''}" type="button" data-customization="${escapeHtml(option)}" aria-pressed="${state.selectedOption === option}">${escapeHtml(option)}</button>`).join('')}</div>
+            <div class="detail-heading-row"><div><h1>${escapeHtml(item.name)}</h1><div class="detail-rating">${ratingSummary(item)}</div></div><span class="detail-price">${rupiah(unitPrice)}</span></div>
+            <p class="detail-description">${escapeHtml(item.seller)} · ${remainingStock > 0 ? `sisa stok ${remainingStock} porsi` : 'stok habis'}<br>${escapeHtml(item.description)}</p>
+            <p class="detail-meta">${remainingStock > 0 ? `Tersedia ${remainingStock} porsi · siap ± ${item.eta} menit` : 'Menu sedang habis'}</p>
+            ${item.chili ? `
+                <section class="chili-selector" aria-label="Pilih jumlah cabai">
+                    <div class="chili-selector-heading">
+                        <div><strong>Level pedas (Pilih 1)</strong><small>5 cabai pertama gratis</small></div>
+                        <span>${chiliCount} cabai</span>
+                    </div>
+                    <div class="chili-options" role="radiogroup" aria-label="Pilih tingkat cabai">
+                        ${Array.from({ length: chiliPricing.max + 1 }, (_, count) => chiliOption(count)).join('')}
+                    </div>
+                    <p>Cabai ke-6 ${rupiah(chiliPricing.firstPaidPrice)}, lalu +${rupiah(chiliPricing.additionalPrice)} per cabai. Maksimal ${chiliPricing.max} cabai.</p>
+                    <div class="chili-extra">Biaya tambahan cabai <strong>${rupiah(chiliExtra)}</strong></div>
+                </section>
             ` : ''}
-            <label class="section-label" for="item-note">Catatan pesanan (opsional)</label>
-            <input class="form-input" id="item-note" data-item-note maxlength="120" placeholder="Contoh: tanpa sayur, sambal dipisah" value="${escapeHtml(state.itemNote)}">
-            <div class="detail-reviews-heading"><span class="section-label">Ulasan pembeli</span><span>${rating.average} ★ · ${rating.count} ulasan</span></div>
-            <div class="review-list">${rating.reviews.slice(0, 3).map((review) => `
-                <article class="review-preview">
-                    <strong>${escapeHtml(review.name)} · ${review.rating}/5 <span aria-label="${review.rating} bintang">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</span></strong>
-                    ${review.verified ? '<small class="verified-review">Pembelian terverifikasi</small>' : ''}
-                    <p>${escapeHtml(review.comment || 'Pembeli memberi penilaian bintang.')}</p>
-                </article>
-            `).join('')}</div>
+            <label class="section-label" for="item-note">Catatan untuk kantin (opsional)</label>
+            <textarea class="form-textarea" id="item-note" data-item-note maxlength="120" placeholder="Contoh: tidak pakai sayur">${escapeHtml(state.selectedNote)}</textarea>
+            <p class="menu-detail-hint">Simpan pilihan dulu, lalu tekan + di menu untuk menambahkan pesanan.</p>
+            <button class="primary-button full-width menu-detail-save" type="button" data-action="save-menu-detail">Simpan</button>
         </section>
-        <div class="detail-action-bar">
-            <div class="quantity-stepper">
-                <button type="button" data-action="quick-remove" aria-label="Kurangi satu" ${currentQuantity === 0 ? 'disabled' : ''}>−</button>
-                <span aria-live="polite">${currentQuantity}</span>
-                <button type="button" data-action="quick-add" aria-label="Tambah satu" ${cartQuantity + currentQuantity >= item.stock ? 'disabled' : ''}>＋</button>
-            </div>
-            <button class="primary-button" type="button" data-action="add-detail" ${item.stock === 0 || cartQuantity >= item.stock ? 'disabled' : ''}>Tambah ke keranjang</button>
-        </div>
     `;
 }
 
+function openMenuDetail(item) {
+    state.selectedItem = item.id;
+    const draft = state.menuDrafts[item.id] ?? { chiliCount: 0, note: '' };
+    state.selectedChilies = item.chili && validChiliCount(draft.chiliCount) ? draft.chiliCount : 0;
+    state.selectedNote = draft.note;
+    navigate('detail');
+}
+
 function cartItemMarkup(item) {
-    const options = [item.customization, item.note].filter(Boolean).join(' · ');
+    const options = [
+        item.chili ? chiliSummary(item.chiliCount) : item.customization,
+        item.note,
+    ].filter(Boolean).join(' · ');
+    const unitPrice = itemUnitPrice(item);
 
     return `
         <div class="cart-item">
             <img class="cart-item-image" src="${item.image}" alt="">
             <div class="cart-item-copy">
                 <strong>${escapeHtml(item.name)}</strong>
-                <small>${rupiah(item.price)} / porsi${options ? ` · ${escapeHtml(options)}` : ''}</small>
-                <label class="fulfilment-label">Cara menikmati (per warung)</label>
+                <small>${rupiah(unitPrice)} / porsi</small>
+                ${options ? `<small class="cart-item-customization">${escapeHtml(options)}</small>` : ''}
             </div>
-            <span class="cart-item-price">${rupiah(item.price * item.quantity)}</span>
+            <span class="cart-item-price">${rupiah(unitPrice * item.quantity)}</span>
         </div>
         <div class="cart-item-actions-row">
-            <div class="fulfilment-options">${['Makan di tempat', 'Take away'].map((fulfilment) => `
-                <button class="fulfilment-option${state.fulfilment === fulfilment ? ' is-selected' : ''}" type="button" data-fulfilment="${fulfilment}">${fulfilment}</button>
-            `).join('')}</div>
             <div class="cart-item-actions">
                 <button class="cart-delete" type="button" data-remove="${item.lineId}">Hapus</button>
                 <div class="quantity-stepper">
@@ -526,7 +765,7 @@ function renderCart() {
     const groups = groupedCart();
     const subtotal = cartSubtotal();
     const subtotalLabel = groups.map((group) => {
-        const amount = group.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const amount = group.items.reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0);
         return `<div class="summary-row"><span>Subtotal ${escapeHtml(group.store)}</span><strong>${rupiah(amount)}</strong></div>`;
     }).join('');
 
@@ -550,6 +789,14 @@ function renderCart() {
                     <div class="seller-heading">
                         <div><strong>${escapeHtml(group.store)}</strong><small>${group.items.reduce((sum, item) => sum + item.quantity, 0)} antrean · ± ${group.eta} mnt</small></div>
                         <span class="seller-eta">${group.eta <= 5 ? 'Siap' : 'Segera'}</span>
+                    </div>
+                    <div class="cart-group-fulfilment">
+                        <span class="fulfilment-label">Cara menikmati</span>
+                        <div class="fulfilment-options" role="group" aria-label="Cara menikmati dari ${escapeHtml(group.store)}">
+                            ${['Makan di tempat', 'Take away'].map((fulfilment) => `
+                                <button class="fulfilment-option${group.fulfilment === fulfilment ? ' is-selected' : ''}" type="button" data-cart-fulfilment="${escapeHtml(group.store)}" data-fulfilment="${fulfilment}" aria-pressed="${group.fulfilment === fulfilment}">${fulfilment}</button>
+                            `).join('')}
+                        </div>
                     </div>
                     ${group.items.map(cartItemMarkup).join('')}
                 </article>
@@ -661,7 +908,7 @@ function firstOrderItem(order) {
 function orderTotal(order) {
     return order.total ?? order.items.reduce((sum, entry) => {
         const item = getMenuItem(entry.id);
-        return sum + (item ? item.price * entry.quantity : 0);
+        return sum + (item ? itemUnitPrice({ ...item, chiliCount: entry.chiliCount ?? 0 }) * entry.quantity : 0);
     }, 0);
 }
 
@@ -802,8 +1049,14 @@ function renderOrderDetail() {
                 <h2>Ringkasan pesanan</h2>
                 ${order.items.map((entry) => {
                     const item = getMenuItem(entry.id);
-                    const options = [entry.customization ?? entry.spice, entry.note].filter(Boolean).map(escapeHtml).join(' · ');
-                    return item ? `<div class="detail-order-line"><img src="${item.image}" alt=""><div><strong>${entry.quantity} × ${escapeHtml(item.name)}</strong><small>${escapeHtml(order.store)}${options ? ` · ${options}` : ''}</small></div><span>${rupiah(item.price * entry.quantity)}</span></div>` : '';
+                    const options = [
+                        item?.chili
+                            ? chiliSummary(validChiliCount(entry.chiliCount) ? entry.chiliCount : 0)
+                            : entry.customization ?? entry.spice,
+                        entry.note,
+                    ].filter(Boolean).map(escapeHtml).join(' · ');
+                    const unitPrice = item ? itemUnitPrice({ ...item, chiliCount: entry.chiliCount ?? 0 }) : 0;
+                    return item ? `<div class="detail-order-line"><img src="${item.image}" alt=""><div><strong>${entry.quantity} × ${escapeHtml(item.name)}</strong><small>${escapeHtml(order.store)}${options ? ` · ${options}` : ''}</small></div><span>${rupiah(unitPrice * entry.quantity)}</span></div>` : '';
                 }).join('')}
                 <div class="detail-info-row"><span>Cara menikmati</span><strong>${escapeHtml(order.fulfilment || 'Take away')}</strong></div>
                 <div class="detail-info-row"><span>Pembayaran</span><strong>QRIS · Simulasi</strong></div>
@@ -976,6 +1229,7 @@ function render() {
     const screen = {
         login: renderLogin,
         home: renderHome,
+        store: renderStore,
         detail: renderDetail,
         cart: renderCart,
         payment: renderPayment,
@@ -1105,35 +1359,36 @@ function updateCart(itemId, amount) {
     render();
 }
 
-function addSelectedItem() {
-    const item = getMenuItem(state.selectedItem);
-    if (!item || item.stock < 1) {
-        showToast('Menu sedang habis.');
+function updateStoreMenuQuantity(itemId, amount) {
+    const item = getMenuItem(itemId);
+    if (!item) {
         return;
     }
 
-    const quantity = state.selectedQuantity || 1;
-    const customization = item.customization ? state.selectedOption : '';
-    const note = state.itemNote.trim();
-    const lineId = cartLineId(item.id, customization, note);
-    if (itemCartQuantity(item.id) + quantity > item.stock) {
-        showToast(`Stok ${item.name} hanya tersisa ${item.stock}.`);
-        return;
+    const draft = state.menuDrafts[item.id] ?? { chiliCount: 0, note: '' };
+    const customization = item.chili ? draft.chiliCount : item.customization?.default ?? '';
+    const note = draft.note;
+    let lineId = cartLineId(item.id, customization, note);
+
+    if (amount < 0 && !state.cart[lineId]) {
+        lineId = Object.keys(state.cart).find((candidate) => cartProductId(candidate) === item.id) ?? lineId;
     }
 
-    state.cart[lineId] = (state.cart[lineId] ?? 0) + quantity;
-    state.cartNotes ??= {};
-    state.cartNotes[lineId] = note;
-    if (item.customization) {
-        state.cartOptions[lineId] = customization;
+    if (amount > 0) {
+        if (itemCartQuantity(item.id) >= item.stock) {
+            showToast(`Stok ${item.name} hanya tersisa ${item.stock}.`);
+            return;
+        }
+
+        if (item.customization || item.chili) {
+            state.cartOptions[lineId] = customization;
+            writeStorage(storageKeys.cartOptions, state.cartOptions);
+        }
+        state.cartNotes[lineId] = note;
+        writeStorage(storageKeys.cartNotes, state.cartNotes);
     }
-    writeStorage(storageKeys.cart, state.cart);
-    writeStorage(storageKeys.cartNotes, state.cartNotes);
-    writeStorage(storageKeys.cartOptions, state.cartOptions);
-    state.selectedQuantity = 0;
-    state.itemNote = '';
-    showToast(`${item.name} ditambahkan ke keranjang.`);
-    navigate('cart');
+
+    updateCart(lineId, amount);
 }
 
 function startCheckout() {
@@ -1145,8 +1400,8 @@ function startCheckout() {
     state.pendingGroups = groupedCart().map((group, index) => ({
         ...group,
         id: `${String.fromCharCode(65 + index)}-${String(24 + state.orders.length).padStart(3, '0')}`,
-        total: group.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-        fulfilment: state.fulfilment,
+        total: group.items.reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0),
+        fulfilment: group.fulfilment,
         status: 'Diproses',
         createdAt: new Date().toISOString(),
     }));
@@ -1169,17 +1424,28 @@ function confirmPayment() {
     state.cart = {};
     state.cartNotes = {};
     state.cartOptions = {};
+    state.cartFulfilments = {};
     writeStorage(storageKeys.orders, state.orders);
     writeStorage(storageKeys.cart, state.cart);
     writeStorage(storageKeys.cartNotes, state.cartNotes);
     writeStorage(storageKeys.cartOptions, state.cartOptions);
+    writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
     navigate('success');
 }
 
 function back() {
+    if (state.view === 'store') {
+        state.selectedStore = null;
+        state.category = 'Semua';
+        navigate('home');
+        return;
+    }
+
     const previous = state.view === 'review' ? state.returnView : {
-        detail: 'home',
-        cart: state.returnView === 'payment' ? 'payment' : 'home',
+        detail: state.selectedStore ? 'store' : 'home',
+        cart: state.returnView === 'payment'
+            ? 'payment'
+            : state.returnView === 'store' ? 'store' : 'home',
         payment: 'cart',
         orders: 'home',
         orderDetail: 'orders',
@@ -1204,6 +1470,10 @@ root.addEventListener('click', (event) => {
         const tab = target.dataset.tab;
         state.activeTab = tab;
         state.filterStatus = 'Semua';
+        if (tab === 'Beranda') {
+            state.selectedStore = null;
+            state.category = 'Semua';
+        }
         navigate(tab === 'Beranda' ? 'home' : tab === 'Pesanan' ? 'orders' : 'profile');
         return;
     }
@@ -1214,27 +1484,35 @@ root.addEventListener('click', (event) => {
         return;
     }
 
+    if (target.matches('[data-slide]')) {
+        setHeroSlide(Number(target.dataset.slide));
+        return;
+    }
+
+    if (target.matches('[data-store-quantity]')) {
+        updateStoreMenuQuantity(target.dataset.id, Number(target.dataset.storeQuantity));
+        return;
+    }
+
+    if (target.matches('[data-store]')) {
+        state.selectedStore = target.dataset.store;
+        state.category = 'Semua';
+        navigate('store');
+        return;
+    }
+
     if (target.matches('[data-item]')) {
         const item = getMenuItem(target.dataset.item);
         if (!item) {
             return;
         }
-        state.selectedItem = item.id;
-        state.selectedQuantity = 0;
-        state.selectedOption = item.customization?.default ?? '';
-        state.itemNote = '';
-        navigate('detail');
+        openMenuDetail(item);
         return;
     }
 
-    if (target.matches('[data-customization]')) {
-        state.selectedOption = target.dataset.customization;
-        render();
-        return;
-    }
-
-    if (target.matches('[data-fulfilment]')) {
-        state.fulfilment = target.dataset.fulfilment;
+    if (target.matches('[data-cart-fulfilment]')) {
+        state.cartFulfilments[target.dataset.cartFulfilment] = target.dataset.fulfilment;
+        writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
         render();
         return;
     }
@@ -1293,20 +1571,26 @@ root.addEventListener('click', (event) => {
     if (target.matches('[data-reorder]')) {
         const order = state.orders.find((entry) => entry.id === target.dataset.reorder);
         if (order) {
+            state.cartFulfilments[order.store] = ['Makan di tempat', 'Take away'].includes(order.fulfilment)
+                ? order.fulfilment
+                : 'Makan di tempat';
             order.items.forEach((entry) => {
                 const item = getMenuItem(entry.id);
                 if (item && item.stock > 0) {
                     const customization = item.customization
                         ? entry.customization ?? entry.spice ?? item.customization.default
                         : '';
+                    const cartCustomization = item.chili
+                        ? validChiliCount(entry.chiliCount) ? entry.chiliCount : 0
+                        : customization;
                     const note = entry.note ?? '';
-                    const lineId = cartLineId(item.id, customization, note);
+                    const lineId = cartLineId(item.id, cartCustomization, note);
                     const availableStock = Math.max(0, item.stock - itemCartQuantity(item.id));
                     const quantity = Math.min(availableStock, entry.quantity);
                     if (quantity > 0) {
                         state.cart[lineId] = (state.cart[lineId] ?? 0) + quantity;
-                        if (item.customization) {
-                            state.cartOptions[lineId] = customization;
+                        if (item.customization || item.chili) {
+                            state.cartOptions[lineId] = cartCustomization;
                         }
                         state.cartNotes[lineId] = note;
                     }
@@ -1315,6 +1599,7 @@ root.addEventListener('click', (event) => {
             writeStorage(storageKeys.cart, state.cart);
             writeStorage(storageKeys.cartOptions, state.cartOptions);
             writeStorage(storageKeys.cartNotes, state.cartNotes);
+            writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
             state.returnView = 'home';
             navigate('cart');
         }
@@ -1326,28 +1611,31 @@ root.addEventListener('click', (event) => {
 
         if (action === 'back') {
             back();
+        } else if (action === 'save-menu-detail') {
+            const item = getMenuItem(state.selectedItem);
+            if (!item) {
+                return;
+            }
+
+            state.menuDrafts[item.id] = {
+                chiliCount: item.chili && validChiliCount(state.selectedChilies) ? state.selectedChilies : 0,
+                note: state.selectedNote,
+            };
+            navigate('store');
+            showToast('Pilihan detail menu tersimpan. Tekan + untuk menambahkan pesanan.');
         } else if (action === 'open-cart') {
-            state.returnView = 'home';
+            state.returnView = state.view === 'store' ? 'store' : 'home';
             navigate('cart');
         } else if (action === 'go-home') {
             state.activeTab = 'Beranda';
+            state.selectedStore = null;
             navigate('home');
-        } else if (action === 'scroll-menu') {
-            document.querySelector('#catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (action === 'scroll-restaurants') {
+            document.querySelector('#restaurant-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else if (action === 'go-orders') {
             state.activeTab = 'Pesanan';
             state.filterStatus = 'Semua';
             navigate('orders');
-        } else if (action === 'quick-add') {
-            const item = getMenuItem(state.selectedItem);
-            const remainingStock = item ? item.stock - itemCartQuantity(item.id) : 0;
-            state.selectedQuantity = Math.min(remainingStock, state.selectedQuantity + 1);
-            render();
-        } else if (action === 'quick-remove') {
-            state.selectedQuantity = Math.max(0, state.selectedQuantity - 1);
-            render();
-        } else if (action === 'add-detail') {
-            addSelectedItem();
         } else if (action === 'checkout') {
             startCheckout();
         } else if (action === 'cancel-payment') {
@@ -1362,7 +1650,6 @@ root.addEventListener('click', (event) => {
             state.paymentState = 'pending';
             render();
         } else if (action === 'back-to-cart') {
-            state.returnView = 'home';
             navigate('cart');
         } else if (action === 'modal-cancel') {
             state.modal = null;
@@ -1450,14 +1737,35 @@ root.addEventListener('input', (event) => {
         const input = document.querySelector('[data-search]');
         input?.focus();
         input?.setSelectionRange(cursor, cursor);
-    } else if (event.target.matches('[data-item-note]')) {
-        state.itemNote = event.target.value;
     } else if (event.target.matches('[data-review-comment]')) {
         state.reviewComment = event.target.value;
+    } else if (event.target.matches('[data-item-note]')) {
+        state.selectedNote = event.target.value;
+        state.menuDrafts[state.selectedItem] = {
+            chiliCount: state.selectedChilies,
+            note: state.selectedNote,
+        };
     } else if (event.target.matches('#login-nim')) {
         state.loginNim = event.target.value;
     } else if (event.target.matches('#login-password')) {
         state.loginPassword = event.target.value;
+    }
+});
+
+root.addEventListener('change', (event) => {
+    if (event.target.matches('[data-chili-level]')) {
+        const item = getMenuItem(state.selectedItem);
+        const selectedChilies = Number(event.target.value);
+        if (!item?.chili || !validChiliCount(selectedChilies)) {
+            return;
+        }
+
+        state.selectedChilies = selectedChilies;
+        state.menuDrafts[state.selectedItem] = {
+            chiliCount: state.selectedChilies,
+            note: state.selectedNote,
+        };
+        render();
     }
 });
 
@@ -1507,4 +1815,9 @@ state.cartOptions = validCartOptions(readStorage(
     storageKeys.cartOptions,
     readStorage(storageKeys.legacyCartSpice, {}),
 ));
+state.cartFulfilments = validCartFulfilments(readStorage(
+    storageKeys.cartFulfilments,
+    {},
+));
 render();
+window.setInterval(advanceHeroSlide, 5000);
