@@ -4,9 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#f5f2eb">
-        <meta name="description" content="KanTen, aplikasi pemesanan makanan rumahan.">
+        <meta name="description" content="KanTen, pesan makanan dari warung kampus dengan mudah.">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>KanTen</title>
+        <title>KanTen — Pesan Makanan Kampus</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
