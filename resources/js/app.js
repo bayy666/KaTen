@@ -249,6 +249,7 @@ const state = {
     selectedItem: null,
     selectedChilies: 0,
     selectedNote: '',
+    detailAddMode: false,
     menuDrafts: {},
     cartFulfilments: {},
     paymentState: 'pending',
@@ -717,17 +718,25 @@ function renderDetail() {
             ` : ''}
             <label class="section-label" for="item-note">Catatan untuk kantin (opsional)</label>
             <textarea class="form-textarea" id="item-note" data-item-note maxlength="120" placeholder="Contoh: tidak pakai sayur">${escapeHtml(state.selectedNote)}</textarea>
-            <p class="menu-detail-hint">Simpan pilihan dulu, lalu tekan + di menu untuk menambahkan pesanan.</p>
-            <button class="primary-button full-width menu-detail-save" type="button" data-action="save-menu-detail">Simpan</button>
+            <p class="menu-detail-hint">${state.detailAddMode ? 'Pilih level cabai dan catatan untuk porsi tambahan ini.' : 'Simpan pilihan dulu, lalu tekan + di menu untuk menambahkan pesanan.'}</p>
+            ${state.detailAddMode ? '' : '<button class="primary-button full-width menu-detail-save" type="button" data-action="save-menu-detail">Simpan</button>'}
         </section>
+        ${state.detailAddMode ? `
+            <div class="sticky-bottom-action">
+                <button class="primary-button full-width" type="button" data-action="add-menu-variant" ${remainingStock === 0 ? 'disabled' : ''}>＋ Tambah 1 porsi · ${rupiah(unitPrice)}</button>
+            </div>
+        ` : ''}
     `;
 }
 
-function openMenuDetail(item) {
+function openMenuDetail(item, { chiliCount, note, addToCart = false } = {}) {
     state.selectedItem = item.id;
     const draft = state.menuDrafts[item.id] ?? { chiliCount: 0, note: '' };
-    state.selectedChilies = item.chili && validChiliCount(draft.chiliCount) ? draft.chiliCount : 0;
-    state.selectedNote = draft.note;
+    state.selectedChilies = item.chili
+        ? validChiliCount(chiliCount) ? chiliCount : validChiliCount(draft.chiliCount) ? draft.chiliCount : 0
+        : 0;
+    state.selectedNote = note ?? draft.note;
+    state.detailAddMode = addToCart;
     navigate('detail');
 }
 
@@ -749,6 +758,7 @@ function cartItemMarkup(item) {
             <span class="cart-item-price">${rupiah(unitPrice * item.quantity)}</span>
         </div>
         <div class="cart-item-actions-row">
+            ${item.chili ? `<button class="cart-add-variant" type="button" data-cart-add-variant="${escapeHtml(item.lineId)}">＋ Level cabai lain</button>` : ''}
             <div class="cart-item-actions">
                 <button class="cart-delete" type="button" data-remove="${item.lineId}">Hapus</button>
                 <div class="quantity-stepper">
@@ -1362,7 +1372,7 @@ function updateCart(itemId, amount) {
 function updateStoreMenuQuantity(itemId, amount) {
     const item = getMenuItem(itemId);
     if (!item) {
-        return;
+        return false;
     }
 
     const draft = state.menuDrafts[item.id] ?? { chiliCount: 0, note: '' };
@@ -1377,7 +1387,7 @@ function updateStoreMenuQuantity(itemId, amount) {
     if (amount > 0) {
         if (itemCartQuantity(item.id) >= item.stock) {
             showToast(`Stok ${item.name} hanya tersisa ${item.stock}.`);
-            return;
+            return false;
         }
 
         if (item.customization || item.chili) {
@@ -1389,6 +1399,7 @@ function updateStoreMenuQuantity(itemId, amount) {
     }
 
     updateCart(lineId, amount);
+    return true;
 }
 
 function startCheckout() {
@@ -1442,7 +1453,7 @@ function back() {
     }
 
     const previous = state.view === 'review' ? state.returnView : {
-        detail: state.selectedStore ? 'store' : 'home',
+        detail: state.detailAddMode ? 'cart' : state.selectedStore ? 'store' : 'home',
         cart: state.returnView === 'payment'
             ? 'payment'
             : state.returnView === 'store' ? 'store' : 'home',
@@ -1456,6 +1467,9 @@ function back() {
 
     if (state.view === 'cart' && state.returnView === 'payment') {
         state.returnView = 'home';
+    }
+    if (state.view === 'detail') {
+        state.detailAddMode = false;
     }
     navigate(previous);
 }
@@ -1507,6 +1521,21 @@ root.addEventListener('click', (event) => {
             return;
         }
         openMenuDetail(item);
+        return;
+    }
+
+    if (target.matches('[data-cart-add-variant]')) {
+        const lineId = target.dataset.cartAddVariant;
+        const item = getMenuItem(cartProductId(lineId));
+        if (!item?.chili || !state.cart[lineId]) {
+            return;
+        }
+
+        openMenuDetail(item, {
+            chiliCount: state.cartOptions[lineId],
+            note: state.cartNotes[lineId] ?? '',
+            addToCart: true,
+        });
         return;
     }
 
@@ -1623,6 +1652,20 @@ root.addEventListener('click', (event) => {
             };
             navigate('store');
             showToast('Pilihan detail menu tersimpan. Tekan + untuk menambahkan pesanan.');
+        } else if (action === 'add-menu-variant') {
+            const item = getMenuItem(state.selectedItem);
+            if (!item) {
+                return;
+            }
+
+            state.menuDrafts[item.id] = {
+                chiliCount: item.chili && validChiliCount(state.selectedChilies) ? state.selectedChilies : 0,
+                note: state.selectedNote,
+            };
+            if (updateStoreMenuQuantity(item.id, 1)) {
+                state.detailAddMode = false;
+                navigate('cart');
+            }
         } else if (action === 'open-cart') {
             state.returnView = state.view === 'store' ? 'store' : 'home';
             navigate('cart');

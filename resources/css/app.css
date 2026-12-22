@@ -1488,10 +1488,20 @@ button:disabled {
 .cart-item-actions-row {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 8px;
     padding: 3px 0 7px;
     border-bottom: 1px solid #f0efea;
+}
+
+.cart-add-variant {
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--green);
+    cursor: pointer;
+    font-size: 8px;
+    font-weight: 600;
 }
 
 .cart-item-actions-row:last-child {
