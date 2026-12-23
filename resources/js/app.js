@@ -1,4 +1,4 @@
-const menuItems = [
+    const menuItems = [
     {
         id: 'nasi-goreng',
         name: 'Nasi Goreng',
@@ -13,6 +13,7 @@ const menuItems = [
         reviewName: 'Dina',
         review: 'Porsinya pas, telurnya enak, dan cepat siap.',
         rating: 5,
+        chili: true,
         customization: {
             label: 'Level pedas',
             options: ['Tidak pedas', 'Sedang', 'Pedas'],
@@ -34,9 +35,12 @@ const menuItems = [
         review: 'Ayamnya gurih dan porsinya pas.',
         rating: 4,
         customization: {
-            label: 'Pilihan sambal',
-            options: ['Tanpa sambal', 'Sambal sedikit', 'Sambal banyak'],
-            default: 'Sambal sedikit',
+            label: 'Level pedas',
+            options: ['Tanpa sambal', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Tanpa sambal',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
         },
     },
     {
@@ -75,8 +79,11 @@ const menuItems = [
         rating: 5,
         customization: {
             label: 'Level pedas',
-            options: ['Tidak pedas', 'Sedang', 'Pedas'],
+            options: ['Tidak pedas', 'Sedang', 'Pedas', 'Extra pedas'],
             default: 'Sedang',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
         },
     },
     {
@@ -97,18 +104,525 @@ const menuItems = [
             label: 'Pilihan saus',
             options: ['Saus normal', 'Saus terpisah', 'Mayo ekstra'],
             default: 'Saus normal',
+            extraPrices: {
+                'Mayo ekstra': 1500,
+            },
+        },
+    },
+    {
+        id: 'nasi-ayam-bakar',
+        name: 'Nasi Ayam Bakar',
+        seller: 'Dapur Bu Rini',
+        category: 'Makanan',
+        price: 18000,
+        stock: 9,
+        eta: 15,
+        description: 'Ayam bakar berbumbu manis gurih dengan nasi hangat dan lalapan.',
+        image: 'https://images.unsplash.com/photo-1604908177453-7462950a6a3b?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Ayam bakar dengan nasi dan lalapan',
+        reviewName: 'Putri',
+        review: 'Bumbunya meresap dan porsinya mengenyangkan.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan sambal',
+            options: ['Tanpa sambal', 'Sambal sedang', 'Sambal', 'Extra sambal'],
+            default: 'Sambal',
+            extraPrices: {
+                'Extra sambal': 1000,
+            },
+        },
+    },
+    {
+        id: 'nasi-telur-balado',
+        name: 'Nasi Telur Balado',
+        seller: 'Dapur Bu Rini',
+        category: 'Makanan',
+        price: 12000,
+        stock: 14,
+        eta: 10,
+        description: 'Telur balado rumahan, nasi pulen, dan tumis sayur.',
+        image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Hidangan nasi dengan telur dan lauk',
+        reviewName: 'Fajar',
+        review: 'Menu sederhana yang rasanya selalu pas.',
+        rating: 4,
+        customization: {
+            label: 'Level sambal',
+            options: ['Tidak pedas', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Sedang',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
+        },
+    },
+    {
+        id: 'ayam-penyet',
+        name: 'Ayam Penyet',
+        seller: 'Dapur Bu Rini',
+        category: 'Makanan',
+        price: 17000,
+        stock: 7,
+        eta: 14,
+        description: 'Ayam goreng penyet dengan sambal, tahu, tempe, dan lalapan.',
+        image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Ayam goreng dengan sambal dan lalapan',
+        reviewName: 'Nadia',
+        review: 'Sambalnya segar dan ayamnya empuk.',
+        rating: 5,
+        customization: {
+            label: 'Level sambal',
+            options: ['Tidak pedas', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Sedang',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
+        },
+    },
+    {
+        id: 'mie-yamin',
+        name: 'Mie Yamin Manis',
+        seller: 'Bakmi Pak Dedi',
+        category: 'Makanan',
+        price: 15000,
+        stock: 11,
+        eta: 13,
+        description: 'Mie kenyal dengan ayam cincang, pangsit, dan kuah kaldu.',
+        image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Semangkuk mie ayam dengan pangsit',
+        reviewName: 'Adit',
+        review: 'Mienya kenyal dan kuahnya gurih.',
+        rating: 5,
+        customization: {
+            label: 'Level pedas',
+            options: ['Tanpa sambal', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Sedang',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
+        },
+    },
+    {
+        id: 'bakso-sapi',
+        name: 'Bakso Sapi Komplit',
+        seller: 'Bakmi Pak Dedi',
+        category: 'Makanan',
+        price: 16000,
+        stock: 8,
+        eta: 12,
+        description: 'Bakso sapi, mie, bihun, tahu, dan kuah kaldu hangat.',
+        image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Semangkuk sup hangat dengan sayuran',
+        reviewName: 'Rani',
+        review: 'Kuah kaldunya hangat dan baksonya terasa daging.',
+        rating: 5,
+        customization: {
+            label: 'Level pedas',
+            options: ['Tanpa sambal', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Tanpa sambal',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
+        },
+    },
+    {
+        id: 'mie-goreng-jawa',
+        name: 'Mie Goreng Jawa',
+        seller: 'Bakmi Pak Dedi',
+        category: 'Makanan',
+        price: 14000,
+        stock: 10,
+        eta: 12,
+        description: 'Mie goreng berbumbu Jawa dengan telur dan sayuran.',
+        image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Mie goreng dengan telur dan sayuran',
+        reviewName: 'Dimas',
+        review: 'Bumbunya wangi dan porsinya pas untuk makan siang.',
+        rating: 4,
+        customization: {
+            label: 'Level pedas',
+            options: ['Tidak pedas', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Sedang',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
+        },
+    },
+    {
+        id: 'es-jeruk',
+        name: 'Es Jeruk Peras',
+        seller: 'Kedai Segar',
+        category: 'Minuman',
+        price: 6000,
+        stock: 18,
+        eta: 4,
+        description: 'Jeruk peras segar dengan rasa manis dan asam yang seimbang.',
+        image: 'https://images.unsplash.com/photo-1513558161293-cdaf765edfd7?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Minuman jeruk segar dengan es',
+        reviewName: 'Salsa',
+        review: 'Segar banget diminum setelah makan pedas.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan gula',
+            options: ['Sedikit gula', 'Normal', 'Tanpa gula'],
+            default: 'Normal',
+        },
+    },
+    {
+        id: 'kopi-susu-aren',
+        name: 'Kopi Susu Gula Aren',
+        seller: 'Kedai Segar',
+        category: 'Minuman',
+        price: 12000,
+        stock: 12,
+        eta: 5,
+        description: 'Espresso, susu segar, dan gula aren dalam satu gelas.',
+        image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Segelas kopi susu dingin',
+        reviewName: 'Rizky',
+        review: 'Kopinya terasa dan manisnya tidak berlebihan.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan es',
+            options: ['Es normal', 'Less ice', 'Tanpa es'],
+            default: 'Es normal',
+        },
+    },
+    {
+        id: 'lemon-tea',
+        name: 'Lemon Tea',
+        seller: 'Kedai Segar',
+        category: 'Minuman',
+        price: 7000,
+        stock: 16,
+        eta: 4,
+        description: 'Teh dingin dengan perasan lemon yang menyegarkan.',
+        image: 'https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Teh lemon dingin',
+        reviewName: 'Alya',
+        review: 'Rasa lemonnya segar dan cocok untuk siang hari.',
+        rating: 4,
+        customization: {
+            label: 'Pilihan gula',
+            options: ['Sedikit gula', 'Normal', 'Tanpa gula'],
+            default: 'Normal',
+        },
+    },
+    {
+        id: 'matcha-latte',
+        name: 'Matcha Latte',
+        seller: 'Kedai Segar',
+        category: 'Minuman',
+        price: 14000,
+        stock: 8,
+        eta: 6,
+        description: 'Matcha lembut dicampur susu segar, disajikan dingin.',
+        image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Minuman matcha dengan susu',
+        reviewName: 'Nisa',
+        review: 'Matchanya creamy dan tidak terlalu manis.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan gula',
+            options: ['Less sugar', 'Normal', 'Tanpa gula'],
+            default: 'Less sugar',
+        },
+    },
+    {
+        id: 'pisang-cokelat',
+        name: 'Pisang Cokelat',
+        seller: 'Warung Camilan',
+        category: 'Snack',
+        price: 8000,
+        stock: 20,
+        eta: 6,
+        description: 'Pisang manis berbalut kulit renyah dengan cokelat leleh.',
+        image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Camilan manis dengan cokelat',
+        reviewName: 'Tia',
+        review: 'Cokelatnya lumer dan paling enak dimakan hangat.',
+        rating: 5,
+        customization: {
+            label: 'Topping',
+            options: ['Cokelat', 'Cokelat keju', 'Cokelat kacang'],
+            default: 'Cokelat',
+            extraPrices: {
+                'Cokelat keju': 1500,
+                'Cokelat kacang': 1000,
+            },
+        },
+    },
+    {
+        id: 'tahu-crispy',
+        name: 'Tahu Crispy',
+        seller: 'Warung Camilan',
+        category: 'Snack',
+        price: 7000,
+        stock: 15,
+        eta: 5,
+        description: 'Tahu goreng renyah dengan bumbu tabur pilihan.',
+        image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Camilan goreng renyah',
+        reviewName: 'Dewi',
+        review: 'Tetap renyah dan bumbu taburnya terasa.',
+        rating: 4,
+        customization: {
+            label: 'Bumbu tabur',
+            options: ['Balado', 'Keju', 'Barbeque'],
+            default: 'Balado',
+        },
+    },
+    {
+        id: 'cireng-rujak',
+        name: 'Cireng Bumbu Rujak',
+        seller: 'Warung Camilan',
+        category: 'Snack',
+        price: 9000,
+        stock: 13,
+        eta: 7,
+        description: 'Cireng garing di luar dan kenyal di dalam dengan bumbu rujak.',
+        image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Camilan dengan saus dan pelengkap',
+        reviewName: 'Fina',
+        review: 'Bumbu rujaknya enak, pedas manisnya pas.',
+        rating: 5,
+        customization: {
+            label: 'Level pedas',
+            options: ['Tidak pedas', 'Sedang', 'Pedas', 'Extra pedas'],
+            default: 'Sedang',
+            extraPrices: {
+                'Extra pedas': 1000,
+            },
+        },
+    },
+    {
+        id: 'donat-gula',
+        name: 'Donat Gula',
+        seller: 'Warung Camilan',
+        category: 'Snack',
+        price: 5000,
+        stock: 17,
+        eta: 4,
+        description: 'Donat empuk dengan taburan gula halus.',
+        image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Donat manis dengan taburan gula',
+        reviewName: 'Mira',
+        review: 'Donatnya empuk dan cocok jadi teman belajar.',
+        rating: 4,
+    },
+    {
+        id: 'soto-ayam',
+        name: 'Soto Ayam',
+        seller: 'Dapur Nusantara',
+        category: 'Makanan',
+        price: 15000,
+        stock: 10,
+        eta: 13,
+        description: 'Soto ayam kuning dengan suwiran ayam, telur, dan nasi.',
+        image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Semangkuk soto ayam hangat',
+        reviewName: 'Fauzan',
+        review: 'Kuahnya gurih dan cocok untuk makan siang.',
+        rating: 5,
+        customization: {
+            label: 'Pelengkap',
+            options: ['Tanpa telur', 'Pakai telur', 'Nasi dipisah'],
+            default: 'Pakai telur',
+        },
+    },
+    {
+        id: 'nasi-pecel',
+        name: 'Nasi Pecel',
+        seller: 'Dapur Nusantara',
+        category: 'Makanan',
+        price: 13000,
+        stock: 12,
+        eta: 10,
+        description: 'Sayuran segar dengan sambal kacang, rempeyek, dan nasi.',
+        image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Hidangan sayur dengan nasi dan pelengkap',
+        reviewName: 'Lala',
+        review: 'Sayurnya segar dan sambal kacangnya mantap.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan sambal kacang',
+            options: ['Tanpa sambal kacang', 'Sambal kacang sedang', 'Sambal kacang', 'Extra sambal kacang'],
+            default: 'Sambal kacang',
+            extraPrices: {
+                'Extra sambal kacang': 1000,
+            },
+        },
+    },
+    {
+        id: 'nasi-uduk',
+        name: 'Nasi Uduk Komplit',
+        seller: 'Dapur Nusantara',
+        category: 'Makanan',
+        price: 16000,
+        stock: 9,
+        eta: 12,
+        description: 'Nasi uduk gurih dengan ayam, bihun, tempe, dan sambal.',
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Nasi uduk dengan aneka lauk',
+        reviewName: 'Bayu',
+        review: 'Lauknya lengkap dan nasi uduknya harum.',
+        rating: 4,
+        customization: {
+            label: 'Pilihan sambal',
+            options: ['Tanpa sambal', 'Sambal sedang', 'Sambal', 'Extra sambal'],
+            default: 'Sambal',
+            extraPrices: {
+                'Extra sambal': 1000,
+            },
+        },
+    },
+    {
+        id: 'ayam-sambal-matah',
+        name: 'Nasi Ayam Sambal Matah',
+        seller: 'Dapur Nusantara',
+        category: 'Makanan',
+        price: 19000,
+        stock: 7,
+        eta: 15,
+        description: 'Ayam crispy dengan sambal matah segar dan nasi hangat.',
+        image: 'https://images.unsplash.com/photo-1604908177453-7462950a6a3b?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Ayam crispy dengan nasi dan sambal',
+        reviewName: 'Intan',
+        review: 'Sambal matahnya segar dan ayamnya renyah.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan sambal matah',
+            options: ['Tanpa sambal matah', 'Sambal matah sedang', 'Sambal matah', 'Extra sambal matah'],
+            default: 'Sambal matah',
+            extraPrices: {
+                'Extra sambal matah': 1500,
+            },
+        },
+    },
+    {
+        id: 'chicken-katsu-rice',
+        name: 'Chicken Katsu Rice',
+        seller: 'Rice Bowl Kampus',
+        category: 'Makanan',
+        price: 20000,
+        stock: 11,
+        eta: 15,
+        description: 'Ayam katsu renyah dengan nasi dan saus khas.',
+        image: 'https://images.unsplash.com/photo-1604908177453-7462950a6a3b?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Chicken katsu renyah dengan nasi',
+        reviewName: 'Rafi',
+        review: 'Katsunya renyah dan sausnya gurih.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan saus',
+            options: ['Saus teriyaki', 'Saus kari', 'Saus sambal'],
+            default: 'Saus teriyaki',
+        },
+    },
+    {
+        id: 'beef-teriyaki-rice',
+        name: 'Beef Teriyaki Rice',
+        seller: 'Rice Bowl Kampus',
+        category: 'Makanan',
+        price: 23000,
+        stock: 6,
+        eta: 17,
+        description: 'Irisan daging sapi saus teriyaki dengan nasi dan sayuran.',
+        image: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Daging sapi teriyaki dengan nasi',
+        reviewName: 'Naufal',
+        review: 'Dagingnya empuk dan porsinya pas.',
+        rating: 5,
+        customization: {
+            label: 'Pilihan sayur',
+            options: ['Sayur lengkap', 'Tanpa sayur', 'Sayur dipisah'],
+            default: 'Sayur lengkap',
+        },
+    },
+    {
+        id: 'chicken-karage-bowl',
+        name: 'Chicken Karage Bowl',
+        seller: 'Rice Bowl Kampus',
+        category: 'Makanan',
+        price: 19000,
+        stock: 8,
+        eta: 14,
+        description: 'Ayam karage juicy dengan nasi, salad, dan saus gurih.',
+        image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Rice bowl dengan ayam dan sayuran',
+        reviewName: 'Sinta',
+        review: 'Ayamnya juicy dan saladnya segar.',
+        rating: 4,
+        customization: {
+            label: 'Pilihan saus',
+            options: ['Saus original', 'Saus pedas', 'Saus mayo'],
+            default: 'Saus original',
+        },
+    },
+    {
+        id: 'chicken-mentai',
+        name: 'Chicken Mentai Rice',
+        seller: 'Rice Bowl Kampus',
+        category: 'Makanan',
+        price: 22000,
+        stock: 5,
+        eta: 18,
+        description: 'Nasi hangat dengan ayam dan saus mentai creamy.',
+        image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=85',
+        imageAlt: 'Hidangan nasi dengan saus creamy',
+        reviewName: 'Aisyah',
+        review: 'Saus mentainya creamy dan rasanya gurih.',
+        rating: 5,
+        customization: {
+            label: 'Level saus',
+            options: ['Saus normal', 'Saus ekstra', 'Saus dipisah'],
+            default: 'Saus normal',
+            extraPrices: {
+                'Saus ekstra': 2000,
+            },
         },
     },
 ];
 
 const categories = ['Semua', 'Makanan', 'Minuman', 'Snack'];
+const fulfilmentOptions = ['Makan di tempat', 'Take away'];
+const defaultFulfilment = 'Makan di tempat';
+const chiliPricing = {
+    max: 15,
+    free: 5,
+    firstPaidCount: 6,
+    firstPaidPrice: 1000,
+    additionalPrice: 500,
+};
+const heroSlides = [
+    {
+        itemId: 'nasi-goreng',
+        eyebrow: 'PILIHAN HARI INI',
+        title: 'Bekal semangat kuliah hari ini.',
+        description: 'Cari hidangan favorit dari warung kampus.',
+    },
+    {
+        itemId: 'mie-ayam',
+        eyebrow: 'JEDA KULIAH',
+        title: 'Menu favorit, tinggal pilih.',
+        description: 'Lihat pilihan makanan dan pesan dengan mudah.',
+    },
+    {
+        itemId: 'risol-mayo',
+        eyebrow: 'TEMAN BELAJAR',
+        title: 'Isi energi di sela kegiatan.',
+        description: 'Temukan makanan dan camilan dari kantin kampus.',
+    },
+];
 const storageKeys = {
     cart: 'kanten-app-cart-v2',
     cartNotes: 'kanten-app-cart-notes-v2',
     cartOptions: 'kanten-app-cart-options-v1',
+    cartFulfilments: 'kanten-app-cart-fulfilments-v1',
     legacyCartSpice: 'kanten-app-cart-spice-v1',
+    stock: 'kanten-app-menu-stock-v1',
     orders: 'kanten-app-orders-v2',
     profile: 'kanten-app-profile-v2',
+    favorites: 'kanten-app-favorites-v1',
 };
 const root = document.querySelector('#app-root');
 const toastRegion = document.querySelector('#toast-region');
@@ -140,6 +654,29 @@ function writeStorage(key, value) {
     }
 }
 
+function restoreMenuStock() {
+    const storedStock = readStorage(storageKeys.stock, {});
+    if (!storedStock || typeof storedStock !== 'object' || Array.isArray(storedStock)) {
+        return;
+    }
+
+    menuItems.forEach((item) => {
+        const stock = storedStock[item.id];
+        if (Number.isInteger(stock) && stock >= 0 && stock <= item.stock) {
+            item.stock = stock;
+        }
+    });
+}
+
+function persistMenuStock() {
+    writeStorage(
+        storageKeys.stock,
+        Object.fromEntries(menuItems.map((item) => [item.id, item.stock])),
+    );
+}
+
+restoreMenuStock();
+
 function validCart(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
         return {};
@@ -163,9 +700,43 @@ function validCartOptions(value) {
     return Object.fromEntries(
         Object.entries(value).filter(([id, option]) => {
             const item = getMenuItem(cartProductId(id));
-            return item && item.customization?.options.includes(option);
+            return item && (
+                (item.chili && validChiliCount(option))
+                || item.customization?.options.includes(option)
+            );
         }),
     );
+}
+
+function validCartFulfilments(value, cart) {
+    const fulfilments = value && typeof value === 'object' && !Array.isArray(value)
+        ? value
+        : {};
+
+    return Object.fromEntries(
+        Object.keys(cart).flatMap((lineId) => {
+            const item = getMenuItem(cartProductId(lineId));
+            if (!item) {
+                return [];
+            }
+
+            const fulfilment = fulfilmentOptions.includes(fulfilments[lineId])
+                ? fulfilments[lineId]
+                : fulfilmentOptions.includes(fulfilments[item.seller])
+                    ? fulfilments[item.seller]
+                    : defaultFulfilment;
+
+            return [[lineId, fulfilment]];
+        }),
+    );
+}
+
+function validFavorites(value) {
+    if (!Array.isArray(value)) {
+        return [];
+    }
+
+    return [...new Set(value.filter((id) => menuItems.some((item) => item.id === id)))];
 }
 
 function validOrder(order) {
@@ -181,7 +752,10 @@ function validOrder(order) {
             && menuItems.some((menuItem) => menuItem.id === item.id)
             && Number.isInteger(item.quantity)
             && item.quantity > 0
+            && (item.fulfilment === undefined || fulfilmentOptions.includes(item.fulfilment))
+            && (item.chiliCount === undefined || validChiliCount(item.chiliCount))
         ))
+        && (order.fulfilment === undefined || fulfilmentOptions.includes(order.fulfilment))
         && (order.review === undefined || (
             order.review
             && typeof order.review === 'object'
@@ -192,9 +766,15 @@ function validOrder(order) {
             && (order.review.itemId === undefined || menuItems.some((item) => item.id === order.review.itemId))
             && (order.review.name === undefined || typeof order.review.name === 'string')
         ))
-        && ['Diproses', 'Siap diambil', 'Selesai'].includes(order.status)
+        && ['Diproses', 'Selesai'].includes(order.status)
         && typeof order.store === 'string',
     );
+}
+
+function normalizeOrderStatus(order) {
+    return order?.status === 'Siap diambil'
+        ? { ...order, status: 'Diproses' }
+        : order;
 }
 
 const storedProfile = readStorage(storageKeys.profile, {});
@@ -203,16 +783,22 @@ const state = {
     activeTab: 'Beranda',
     category: 'Semua',
     search: '',
+    selectedStore: null,
+    heroSlide: 0,
     selectedItem: null,
-    selectedQuantity: 0,
-    selectedOption: '',
-    itemNote: '',
-    fulfilment: 'Makan di tempat',
+    selectedChilies: 0,
+    selectedCustomization: '',
+    selectedNote: '',
+    selectedQuantity: 1,
+    detailReturnView: 'store',
+    menuDrafts: {},
+    cartFulfilments: {},
     paymentState: 'pending',
     pendingGroups: [],
     pendingPayment: 0,
-    orders: readStorage(storageKeys.orders, []).filter(validOrder),
+    orders: readStorage(storageKeys.orders, []).map(normalizeOrderStatus).filter(validOrder),
     cart: validCart(readStorage(storageKeys.cart, {})),
+    favorites: validFavorites(readStorage(storageKeys.favorites, [])),
     profile: {
         name: root.dataset.authenticated === 'true'
             ? root.dataset.userName
@@ -257,6 +843,56 @@ function getMenuItem(id) {
     return menuItems.find((item) => item.id === id) ?? null;
 }
 
+function hasMenuCustomization(item) {
+    return Boolean(item?.chili || item?.customization?.options?.length);
+}
+
+function validChiliCount(value) {
+    return Number.isInteger(value) && value >= 0 && value <= chiliPricing.max;
+}
+
+function chiliSurcharge(count) {
+    if (count <= chiliPricing.free) {
+        return 0;
+    }
+
+    return chiliPricing.firstPaidPrice
+        + (count - chiliPricing.firstPaidCount) * chiliPricing.additionalPrice;
+}
+
+function chiliSummary(count) {
+    const surcharge = chiliSurcharge(count);
+    return `${count} cabai${surcharge > 0 ? ` · tambahan ${rupiah(surcharge)}` : ''}`;
+}
+
+function customizationSurcharge(item, option) {
+    const menuItem = getMenuItem(item.id) ?? item;
+
+    return menuItem.customization?.extraPrices?.[option] ?? 0;
+}
+
+function chiliOption(count) {
+    const label = count === 0 ? 'Tanpa cabai' : `${count} cabai`;
+
+    return `
+        <label class="chili-option">
+            <input type="radio" name="chili-level" value="${count}" data-chili-level="${count}" ${state.selectedChilies === count ? 'checked' : ''}>
+            <span><strong>${label}</strong><small>${rupiah(chiliSurcharge(count))}</small></span>
+        </label>
+    `;
+}
+
+function itemUnitPrice(item) {
+    const menuItem = getMenuItem(item.id) ?? item;
+    const customization = typeof item.customization === 'string'
+        ? item.customization
+        : menuItem.customization?.default;
+
+    return menuItem.price + (menuItem.chili
+        ? chiliSurcharge(item.chiliCount ?? 0)
+        : customizationSurcharge(menuItem, customization));
+}
+
 function cartProductId(lineId) {
     return lineId.split('::', 1)[0];
 }
@@ -271,12 +907,16 @@ function itemCartQuantity(itemId) {
     ), 0);
 }
 
+function itemRemainingStock(item) {
+    return Math.max(0, item.stock - itemCartQuantity(item.id));
+}
+
 function cartCount() {
     return Object.values(state.cart).reduce((sum, quantity) => sum + quantity, 0);
 }
 
 function cartSubtotal() {
-    return cartItems().reduce((sum, item) => sum + item.price * item.quantity, 0);
+    return cartItems().reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0);
 }
 
 function cartItems() {
@@ -284,12 +924,16 @@ function cartItems() {
         .map(([lineId, quantity]) => {
             const id = cartProductId(lineId);
             const item = getMenuItem(id);
+            const customization = state.cartOptions?.[lineId] ?? item?.customization?.default ?? '';
+            const chiliCount = item?.chili && validChiliCount(customization) ? customization : 0;
             return item ? {
                 ...item,
                 lineId,
                 quantity,
-                customization: state.cartOptions?.[lineId] ?? item.customization?.default ?? '',
+                customization: item.chili ? '' : customization,
+                chiliCount,
                 note: state.cartNotes?.[lineId] ?? '',
+                fulfilment: state.cartFulfilments?.[lineId] ?? defaultFulfilment,
             } : null;
         })
         .filter(Boolean);
@@ -301,7 +945,11 @@ function groupedCart() {
         if (group) {
             group.items.push(item);
         } else {
-            groups.push({ store: item.seller, eta: item.eta, items: [item] });
+            groups.push({
+                store: item.seller,
+                eta: item.eta,
+                items: [item],
+            });
         }
         return groups;
     }, []);
@@ -342,6 +990,29 @@ function menuRating(item) {
     return { count: reviews.length, average: average.toFixed(1), reviews };
 }
 
+function getRestaurants() {
+    const sellers = [...new Set(menuItems.map((item) => item.seller))];
+
+    return sellers.map((name) => {
+        const items = menuItems.filter((item) => item.seller === name);
+        const reviews = items.flatMap((item) => menuRating(item).reviews);
+        const ratingTotal = reviews.reduce((sum, review) => sum + review.rating, 0);
+
+        return {
+            name,
+            items,
+            image: items[0].image,
+            imageAlt: items[0].imageAlt,
+            categories: [...new Set(items.map((item) => item.category))],
+            average: (ratingTotal / reviews.length).toFixed(1),
+            reviewCount: reviews.length,
+            eta: Math.min(...items.map((item) => item.eta)),
+            startingPrice: Math.min(...items.map((item) => item.price)),
+            availableCount: items.filter((item) => item.stock > 0).length,
+        };
+    });
+}
+
 function ratingSummary(item) {
     const rating = menuRating(item);
     const stars = '★'.repeat(Math.round(Number(rating.average))) + '☆'.repeat(5 - Math.round(Number(rating.average)));
@@ -356,6 +1027,7 @@ function icon(name) {
         profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
         cart: '<path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 9H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
         search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/>',
+        heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
     };
 
     return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] ?? ''}</svg>`;
@@ -378,12 +1050,13 @@ function topbar(title, options = {}) {
 }
 
 function bottomNav(activeTab) {
-    if (!['home', 'orders', 'profile'].includes(state.view)) {
+    if (!['home', 'store', 'favorites', 'orders', 'profile'].includes(state.view)) {
         return '';
     }
 
     const items = [
         ['Beranda', 'home'],
+        ['Favorit', 'heart'],
         ['Pesanan', 'orders'],
         ['Profil', 'profile'],
     ];
@@ -395,34 +1068,88 @@ function bottomNav(activeTab) {
     `).join('')}</nav>`;
 }
 
-function menuCard(item) {
-    const availability = item.stock > 0 ? `${item.stock} porsi tersedia` : 'Habis';
+function storeMenuCard(item) {
+    const quantity = itemCartQuantity(item.id);
+    const remainingStock = itemRemainingStock(item);
+    const isFavorite = state.favorites.includes(item.id);
 
     return `
-        <article class="food-card">
-            <button class="food-card-image-button" type="button" data-item="${item.id}" aria-label="Lihat ${escapeHtml(item.name)}">
-                <img src="${item.image}" alt="${escapeHtml(item.imageAlt)}" loading="lazy">
-                <span class="menu-image-badge${item.stock === 0 ? ' is-sold-out' : ''}">${item.stock > 0 ? 'Menu tersedia' : 'Segera hadir'}</span>
+        <article class="store-menu-card">
+            <button class="store-menu-open" type="button" data-item="${item.id}" aria-label="Lihat detail menu ${escapeHtml(item.name)}">
+                <span class="store-menu-image">
+                    <img src="${item.image}" alt="" loading="lazy">
+                </span>
+                <span class="store-menu-copy">
+                    <strong>${escapeHtml(item.name)}</strong>
+                    <span class="store-menu-description">${escapeHtml(item.description)}</span>
+                    <span class="store-menu-meta">
+                        <strong>${rupiah(item.price)}</strong>
+                        <span class="store-menu-stock${remainingStock === 0 ? ' is-sold-out' : ''}">${remainingStock > 0 ? 'Tersedia' : 'Habis'}</span>
+                    </span>
+                    <span class="store-menu-remaining" aria-live="polite">${remainingStock > 0 ? `Sisa stok: ${remainingStock} porsi` : 'Stok habis'}</span>
+                </span>
             </button>
-            <h3 class="food-card-name">${escapeHtml(item.name)}</h3>
-            <p class="food-card-seller">${escapeHtml(item.seller)}</p>
-            <div class="food-card-rating">${ratingSummary(item)}</div>
-            <div class="food-card-price-row">
-                <span class="food-card-price">${rupiah(item.price)}</span>
-                <button class="mini-button" type="button" data-item="${item.id}">Lihat menu</button>
-            </div>
-            <div class="food-card-bottom">
-                <p class="food-card-availability">${availability}</p>
-                <p class="food-card-eta">${item.stock > 0 ? `Siap ± ${item.eta} menit` : 'Belum bisa dipesan'}</p>
+            <div class="store-menu-quantity" role="group" aria-label="Jumlah ${escapeHtml(item.name)} di keranjang">
+                <button class="menu-favorite-toggle${isFavorite ? ' is-favorite' : ''}" type="button" data-favorite-toggle="${item.id}" aria-label="${isFavorite ? 'Hapus' : 'Tambah'} ${escapeHtml(item.name)} ${isFavorite ? 'dari' : 'ke'} favorit" aria-pressed="${isFavorite}">
+                    ${icon('heart')}
+                </button>
+                ${quantity === 0
+                    ? `<button class="store-menu-add" type="button" data-store-quantity="1" data-id="${item.id}" aria-label="Tambah ${escapeHtml(item.name)}" ${remainingStock === 0 ? 'disabled' : ''}>+</button>`
+                    : `<div class="store-menu-stepper">
+                        <button class="store-menu-minus" type="button" data-store-quantity="-1" data-id="${item.id}" aria-label="Kurangi ${escapeHtml(item.name)}">−</button>
+                        <span aria-live="polite">${quantity}</span>
+                        <button class="store-menu-plus" type="button" data-store-quantity="1" data-id="${item.id}" aria-label="Tambah ${escapeHtml(item.name)}" ${remainingStock === 0 || quantity >= 99 ? 'disabled' : ''}>+</button>
+                    </div>`}
             </div>
         </article>
     `;
 }
 
+function restaurantCard(restaurant) {
+    const stars = '★'.repeat(Math.round(Number(restaurant.average)))
+        + '☆'.repeat(5 - Math.round(Number(restaurant.average)));
+
+    return `
+        <button class="restaurant-card" type="button" data-store="${escapeHtml(restaurant.name)}" aria-label="Lihat menu ${escapeHtml(restaurant.name)}">
+            <span class="restaurant-card-image">
+                <img src="${restaurant.image}" alt="${escapeHtml(restaurant.imageAlt)}" loading="lazy">
+                <span class="restaurant-card-menu-count">${restaurant.items.length} menu</span>
+            </span>
+            <span class="restaurant-card-content">
+                <span class="restaurant-card-name">${escapeHtml(restaurant.name)}</span>
+                <span class="restaurant-card-categories">${restaurant.categories.map(escapeHtml).join(' · ')}</span>
+                <span class="restaurant-card-rating"><span class="food-rating-stars" aria-hidden="true">${stars}</span><span>${restaurant.average}</span><span>(${restaurant.reviewCount} ulasan)</span></span>
+                <span class="restaurant-card-details"><span>Siap ± ${restaurant.eta} menit</span><span>Mulai ${rupiah(restaurant.startingPrice)}</span></span>
+                <span class="restaurant-card-link">Lihat menu <span aria-hidden="true">→</span></span>
+            </span>
+        </button>
+    `;
+}
+
+function renderHeroSlide(slide, index) {
+    const item = getMenuItem(slide.itemId);
+    const isActive = state.heroSlide === index;
+
+    return `
+        <img class="home-hero-image${isActive ? ' is-active' : ''}" src="${item.image}" alt="" aria-hidden="true" ${isActive ? 'fetchpriority="high"' : 'loading="lazy"'}>
+        <div class="home-hero-content${isActive ? ' is-active' : ''}" aria-hidden="${!isActive}"${isActive ? '' : ' inert'}>
+            <span class="home-hero-eyebrow">${slide.eyebrow}</span>
+            <h1>${slide.title}</h1>
+            <p>${slide.description}</p>
+            <button class="home-hero-button" type="button" data-action="scroll-restaurants">Lihat warung <span aria-hidden="true">→</span></button>
+        </div>
+    `;
+}
+
 function renderHome() {
-    const visibleItems = menuItems.filter((item) => {
-        const matchesCategory = state.category === 'Semua' || item.category === state.category;
-        const matchesSearch = `${item.name} ${item.seller}`.toLocaleLowerCase('id-ID').includes(state.search.toLocaleLowerCase('id-ID'));
+    const query = state.search.toLocaleLowerCase('id-ID');
+    const allRestaurants = getRestaurants();
+    const visibleRestaurants = allRestaurants.filter((restaurant) => {
+        const matchesCategory = state.category === 'Semua'
+            || restaurant.items.some((item) => item.category === state.category);
+        const matchesSearch = `${restaurant.name} ${restaurant.items.map((item) => item.name).join(' ')}`
+            .toLocaleLowerCase('id-ID')
+            .includes(query);
         return matchesCategory && matchesSearch;
     });
 
@@ -433,28 +1160,112 @@ function renderHome() {
                 <div class="welcome-copy"><small>Selamat datang kembali,</small><strong>${escapeHtml(state.profile.name || 'Alya Pratama')}</strong></div>
                 <button class="profile-avatar" type="button" data-tab="Profil" aria-label="Buka profil">${escapeHtml((state.profile.name || 'A').charAt(0).toUpperCase())}</button>
             </div>
-            <section class="home-hero" aria-label="Pilihan menu rumahan">
-                <img src="${menuItems[0].image}" alt="" fetchpriority="high">
-                <div class="home-hero-content">
-                    <span class="home-hero-eyebrow">HANGAT DARI DAPUR PILIHAN</span>
-                    <h1>Rasa rumahan,<br>siap menemani harimu.</h1>
-                    <p>Pilih menu favoritmu dan pesan dengan mudah.</p>
-                    <button class="home-hero-button" type="button" data-action="scroll-menu">Jelajahi menu <span aria-hidden="true">→</span></button>
+            <section class="home-hero" aria-label="Rekomendasi menu kampus">
+                ${heroSlides.map(renderHeroSlide).join('')}
+                <div class="home-hero-dots" role="group" aria-label="Pilih banner">
+                    ${heroSlides.map((slide, index) => `
+                        <button class="home-hero-dot${state.heroSlide === index ? ' is-active' : ''}" type="button" data-slide="${index}" aria-label="Banner ${index + 1}" aria-current="${state.heroSlide === index ? 'true' : 'false'}"></button>
+                    `).join('')}
                 </div>
             </section>
-            <label class="search-field">${icon('search')}<input type="search" data-search placeholder="Cari makanan atau warung" value="${escapeHtml(state.search)}" aria-label="Cari makanan atau warung"></label>
+            <label class="search-field">${icon('search')}<input type="search" data-search placeholder="Cari restoran atau makanan" value="${escapeHtml(state.search)}" aria-label="Cari restoran atau makanan"></label>
             <span class="field-label">Jelajahi kategori</span>
             <div class="category-row">${categories.map((category) => `
                 <button class="category-chip${state.category === category ? ' is-active' : ''}" type="button" data-category="${category}">${category}</button>
             `).join('')}</div>
-            <div class="catalogue-heading" id="catalogue">
-                <div><h2 class="catalogue-title">Menu pilihan</h2><p>Temukan hidangan favorit dari warung pilihan.</p></div>
-                <span>${visibleItems.length} menu</span>
+            <div class="catalogue-heading" id="restaurant-catalogue">
+                <div><h2 class="catalogue-title">Warung & restoran</h2><p>Pilih tempat makan untuk melihat menu yang tersedia.</p></div>
+                <span>${visibleRestaurants.length} tempat</span>
             </div>
-            <div class="food-grid">${visibleItems.length ? visibleItems.map(menuCard).join('') : '<p class="empty-list">Menu tidak ditemukan.</p>'}</div>
+            <div class="restaurant-grid">${visibleRestaurants.length ? visibleRestaurants.map(restaurantCard).join('') : '<p class="empty-list">Restoran tidak ditemukan.</p>'}</div>
         </section>
         ${bottomNav('Beranda')}
     `;
+}
+
+function renderStore() {
+    const restaurant = getRestaurants().find((entry) => entry.name === state.selectedStore);
+    if (!restaurant) {
+        state.selectedStore = null;
+        state.view = 'home';
+        return renderHome();
+    }
+
+    return `
+        ${topbar('', { back: true, brand: true, cart: true })}
+        <section class="screen screen-store${cartCount() > 0 ? ' has-cart' : ''}">
+            <section class="store-banner" aria-label="${escapeHtml(restaurant.name)}">
+                <img src="${restaurant.image}" alt="${escapeHtml(restaurant.imageAlt)}" fetchpriority="high">
+                <div class="store-banner-copy">
+                    <small>WARUNG KANTIN KAMPUS</small>
+                    <h1>${escapeHtml(restaurant.name)}</h1>
+                </div>
+            </section>
+            <div class="store-summary">
+                <div class="store-categories">${restaurant.categories.map(escapeHtml).join(' · ')}</div>
+                <div class="store-facts">
+                    <span><span class="food-rating-stars" aria-hidden="true">★</span> ${restaurant.average} (${restaurant.reviewCount} ulasan)</span>
+                    <span>Siap ± ${restaurant.eta} menit</span>
+                </div>
+            </div>
+            <div class="store-menu-heading">
+                <div><h2>Menu</h2><p>Pilih makanan yang ingin kamu pesan.</p></div>
+                <span>${restaurant.items.length} menu</span>
+            </div>
+            <div class="store-menu-list">${restaurant.items.map(storeMenuCard).join('')}</div>
+        </section>
+        ${cartCount() > 0 ? `
+            <div class="store-cart-bar">
+                <div><small>${cartCount()} item di keranjang</small><strong>${rupiah(cartSubtotal())}</strong></div>
+                <button class="primary-button" type="button" data-action="open-cart">Checkout</button>
+            </div>
+        ` : ''}
+        ${bottomNav('Beranda')}
+    `;
+}
+
+function renderFavorites() {
+    const favoriteItems = menuItems.filter((item) => state.favorites.includes(item.id));
+
+    return `
+        ${topbar('Menu favorit', { cart: true })}
+        <section class="screen screen-favorites">
+            <div class="store-menu-heading">
+                <div><h2>Menu favorit</h2><p>Menu yang kamu simpan dengan ikon hati.</p></div>
+                <span>${favoriteItems.length} menu</span>
+            </div>
+            ${favoriteItems.length
+                ? `<div class="store-menu-list">${favoriteItems.map(storeMenuCard).join('')}</div>`
+                : `<div class="empty-orders"><span class="empty-icon">♡</span><strong>Belum ada menu favorit</strong><p>Tekan ikon hati pada menu untuk menyimpannya di sini.</p><button class="secondary-button" type="button" data-tab="Beranda">Jelajahi menu</button></div>`}
+        </section>
+        ${bottomNav('Favorit')}
+    `;
+}
+
+function setHeroSlide(index) {
+    state.heroSlide = (index + heroSlides.length) % heroSlides.length;
+    root.querySelectorAll('.home-hero-image').forEach((image, imageIndex) => {
+        image.classList.toggle('is-active', imageIndex === state.heroSlide);
+    });
+    root.querySelectorAll('.home-hero-content').forEach((content, contentIndex) => {
+        const isActive = contentIndex === state.heroSlide;
+        content.classList.toggle('is-active', isActive);
+        content.setAttribute('aria-hidden', String(!isActive));
+        content.toggleAttribute('inert', !isActive);
+    });
+    root.querySelectorAll('.home-hero-dot').forEach((dot, dotIndex) => {
+        const isActive = dotIndex === state.heroSlide;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-current', String(isActive));
+    });
+}
+
+function advanceHeroSlide() {
+    if (document.hidden || !root.querySelector('.home-hero') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    setHeroSlide(state.heroSlide + 1);
 }
 
 function renderDetail() {
@@ -464,61 +1275,119 @@ function renderDetail() {
         return renderHome();
     }
 
-    const rating = menuRating(item);
-    const currentQuantity = state.selectedQuantity;
-    const cartQuantity = itemCartQuantity(item.id);
-    const customization = item.customization;
+    const chiliCount = item.chili ? state.selectedChilies : 0;
+    const chiliExtra = item.chili ? chiliSurcharge(chiliCount) : 0;
+    const customizationExtra = item.chili ? 0 : customizationSurcharge(item, state.selectedCustomization);
+    const unitPrice = item.price + chiliExtra + customizationExtra;
+    const remainingStock = itemRemainingStock(item);
+    const customizationOptions = !item.chili ? item.customization?.options ?? [] : [];
 
     return `
         ${topbar(`Detail Menu${item.name === 'Nasi Goreng' ? '' : ` — ${item.name}`}`, { back: true })}
         <section class="screen">
             <img class="detail-image" src="${item.image}" alt="${escapeHtml(item.imageAlt)}">
-            <div class="detail-heading-row"><div><h1>${escapeHtml(item.name)}</h1><div class="detail-rating">${ratingSummary(item)}</div></div><span class="detail-price">${rupiah(item.price)}</span></div>
-            <p class="detail-description">${escapeHtml(item.seller)} · sisa ${item.stock}<br>${escapeHtml(item.description)}</p>
-            <p class="detail-meta">${item.stock > 0 ? `${item.stock} antrean · siap ± ${item.eta} menit` : 'Menu sedang habis'}</p>
-            ${customization ? `
-                <span class="section-label">${escapeHtml(customization.label)}</span>
-                <div class="spice-options" role="group" aria-label="${escapeHtml(customization.label)}">${customization.options.map((option) => `<button class="spice-option${state.selectedOption === option ? ' is-selected' : ''}" type="button" data-customization="${escapeHtml(option)}" aria-pressed="${state.selectedOption === option}">${escapeHtml(option)}</button>`).join('')}</div>
+            <div class="detail-heading-row"><div><h1>${escapeHtml(item.name)}</h1><div class="detail-rating">${ratingSummary(item)}</div></div><span class="detail-price">${rupiah(unitPrice)}</span></div>
+            <p class="detail-description">${escapeHtml(item.seller)} · ${remainingStock > 0 ? `sisa stok ${remainingStock} porsi` : 'stok habis'}<br>${escapeHtml(item.description)}</p>
+            <p class="detail-meta">${remainingStock > 0 ? `Tersedia ${remainingStock} porsi · siap ± ${item.eta} menit` : 'Menu sedang habis'}</p>
+            ${item.chili ? `
+                <section class="chili-selector" aria-label="Pilih jumlah cabai">
+                    <div class="chili-selector-heading">
+                        <div><strong>Level pedas (Pilih 1)</strong><small>5 cabai pertama gratis</small></div>
+                        <span>${chiliCount} cabai</span>
+                    </div>
+                    <div class="chili-options" role="radiogroup" aria-label="Pilih tingkat cabai">
+                        ${Array.from({ length: chiliPricing.max + 1 }, (_, count) => chiliOption(count)).join('')}
+                    </div>
+                    <p>Cabai ke-6 ${rupiah(chiliPricing.firstPaidPrice)}, lalu +${rupiah(chiliPricing.additionalPrice)} per cabai. Maksimal ${chiliPricing.max} cabai.</p>
+                    <div class="chili-extra">Biaya tambahan cabai <strong>${rupiah(chiliExtra)}</strong></div>
+                </section>
             ` : ''}
-            <label class="section-label" for="item-note">Catatan pesanan (opsional)</label>
-            <input class="form-input" id="item-note" data-item-note maxlength="120" placeholder="Contoh: tanpa sayur, sambal dipisah" value="${escapeHtml(state.itemNote)}">
-            <div class="detail-reviews-heading"><span class="section-label">Ulasan pembeli</span><span>${rating.average} ★ · ${rating.count} ulasan</span></div>
-            <div class="review-list">${rating.reviews.slice(0, 3).map((review) => `
-                <article class="review-preview">
-                    <strong>${escapeHtml(review.name)} · ${review.rating}/5 <span aria-label="${review.rating} bintang">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</span></strong>
-                    ${review.verified ? '<small class="verified-review">Pembelian terverifikasi</small>' : ''}
-                    <p>${escapeHtml(review.comment || 'Pembeli memberi penilaian bintang.')}</p>
-                </article>
-            `).join('')}</div>
+            ${customizationOptions.length > 0 ? `
+                <section class="chili-selector" aria-label="Pilih ${escapeHtml(item.customization.label)}">
+                    <div class="chili-selector-heading">
+                        <div><strong>${escapeHtml(item.customization.label)} (Pilih 1)</strong><small>Pilih sesuai keinginanmu</small></div>
+                    </div>
+                    <div class="chili-options" role="radiogroup" aria-label="${escapeHtml(item.customization.label)}">
+                        ${customizationOptions.map((option) => {
+                            const surcharge = customizationSurcharge(item, option);
+
+                            return `
+                                <label class="chili-option">
+                                    <input type="radio" name="item-customization" value="${escapeHtml(option)}" data-item-customization="${escapeHtml(option)}" ${state.selectedCustomization === option ? 'checked' : ''}>
+                                    <span><strong>${escapeHtml(option)}</strong>${surcharge > 0 ? `<small>+${rupiah(surcharge)}</small>` : ''}</span>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+            ` : ''}
+            <label class="section-label" for="item-note">Catatan untuk kantin (opsional)</label>
+            <textarea class="form-textarea" id="item-note" data-item-note maxlength="120" placeholder="Contoh: tidak pakai sayur">${escapeHtml(state.selectedNote)}</textarea>
+            <p class="menu-detail-hint">Tentukan pilihan dan jumlah porsi, lalu simpan ke keranjang.</p>
         </section>
-        <div class="detail-action-bar">
-            <div class="quantity-stepper">
-                <button type="button" data-action="quick-remove" aria-label="Kurangi satu" ${currentQuantity === 0 ? 'disabled' : ''}>−</button>
-                <span aria-live="polite">${currentQuantity}</span>
-                <button type="button" data-action="quick-add" aria-label="Tambah satu" ${cartQuantity + currentQuantity >= item.stock ? 'disabled' : ''}>＋</button>
+        <div class="sticky-bottom-action menu-detail-actions">
+            <div class="menu-detail-quantity">
+                <strong>Jumlah porsi</strong>
+                <div class="quantity-stepper" role="group" aria-label="Jumlah porsi ${escapeHtml(item.name)}">
+                    <button type="button" data-detail-quantity="-1" aria-label="Kurangi jumlah porsi" ${state.selectedQuantity <= 1 ? 'disabled' : ''}>−</button>
+                    <span aria-live="polite">${state.selectedQuantity}</span>
+                    <button type="button" data-detail-quantity="1" aria-label="Tambah jumlah porsi" ${state.selectedQuantity >= remainingStock ? 'disabled' : ''}>+</button>
+                </div>
             </div>
-            <button class="primary-button${currentQuantity >= 1 ? ' is-ready' : ''}" type="button" data-action="add-detail" ${item.stock === 0 || cartQuantity >= item.stock ? 'disabled' : ''}>Tambah ke keranjang</button>
+            <button class="primary-button full-width menu-detail-save" type="button" data-action="save-menu-detail" ${remainingStock === 0 ? 'disabled' : ''}>Simpan ${state.selectedQuantity} porsi · ${rupiah(unitPrice * state.selectedQuantity)}</button>
         </div>
     `;
 }
 
+function openMenuDetail(item, {
+    chiliCount,
+    customization,
+    note,
+    returnView = 'store',
+} = {}) {
+    state.selectedItem = item.id;
+    const draft = state.menuDrafts[item.id] ?? {};
+    state.selectedChilies = item.chili
+        ? validChiliCount(chiliCount) ? chiliCount : validChiliCount(draft.chiliCount) ? draft.chiliCount : 0
+        : 0;
+    state.selectedCustomization = !item.chili && item.customization?.options?.includes(customization)
+        ? customization
+        : !item.chili && item.customization?.options?.includes(draft.customization)
+            ? draft.customization
+            : item.customization?.default ?? '';
+    state.selectedNote = note ?? draft.note ?? '';
+    state.selectedQuantity = 1;
+    state.detailReturnView = returnView;
+    navigate('detail');
+}
+
 function cartItemMarkup(item) {
-    const options = [item.customization, item.note].filter(Boolean).join(' · ');
+    const options = [
+        item.chili ? chiliSummary(item.chiliCount) : item.customization,
+        item.note,
+    ].filter(Boolean).join(' · ');
+    const unitPrice = itemUnitPrice(item);
 
     return `
         <div class="cart-item">
             <img class="cart-item-image" src="${item.image}" alt="">
             <div class="cart-item-copy">
                 <strong>${escapeHtml(item.name)}</strong>
-                <small>${rupiah(item.price)} / porsi${options ? ` · ${escapeHtml(options)}` : ''}</small>
-                <label class="fulfilment-label">Cara menikmati (per warung)</label>
+                <small>${rupiah(unitPrice)} / porsi</small>
+                ${options ? `<small class="cart-item-customization">${escapeHtml(options)}</small>` : ''}
             </div>
-            <span class="cart-item-price">${rupiah(item.price * item.quantity)}</span>
+            <span class="cart-item-price">${rupiah(unitPrice * item.quantity)}</span>
+        </div>
+        <div class="cart-item-fulfilment">
+            <span class="fulfilment-label">Cara menikmati</span>
+            <div class="fulfilment-options" role="group" aria-label="Cara menikmati ${escapeHtml(item.name)}">
+                ${fulfilmentOptions.map((fulfilment) => `
+                    <button class="fulfilment-option${item.fulfilment === fulfilment ? ' is-selected' : ''}" type="button" data-cart-fulfilment="${escapeHtml(item.lineId)}" data-fulfilment="${escapeHtml(fulfilment)}" aria-pressed="${item.fulfilment === fulfilment}">${escapeHtml(fulfilment)}</button>
+                `).join('')}
+            </div>
         </div>
         <div class="cart-item-actions-row">
-            <div class="fulfilment-options">${['Makan di tempat', 'Take away'].map((fulfilment) => `
-                <button class="fulfilment-option${state.fulfilment === fulfilment ? ' is-selected' : ''}" type="button" data-fulfilment="${fulfilment}">${fulfilment}</button>
-            `).join('')}</div>
+            ${hasMenuCustomization(item) ? `<button class="cart-add-variant" type="button" data-cart-add-variant="${escapeHtml(item.lineId)}">${item.chili ? '＋ Level cabai lain' : '＋ Pilihan lain'}</button>` : ''}
             <div class="cart-item-actions">
                 <button class="cart-delete" type="button" data-remove="${item.lineId}">Hapus</button>
                 <div class="quantity-stepper">
@@ -535,7 +1404,7 @@ function renderCart() {
     const groups = groupedCart();
     const subtotal = cartSubtotal();
     const subtotalLabel = groups.map((group) => {
-        const amount = group.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const amount = group.items.reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0);
         return `<div class="summary-row"><span>Subtotal ${escapeHtml(group.store)}</span><strong>${rupiah(amount)}</strong></div>`;
     }).join('');
 
@@ -655,7 +1524,7 @@ function renderSuccess() {
 }
 
 function orderProgress(status) {
-    const steps = ['Diproses', 'Siap diambil', 'Selesai'];
+    const steps = ['Diproses', 'Selesai'];
     const activeIndex = steps.indexOf(status);
 
     return `<div class="progress-track">${steps.map((step, index) => `
@@ -670,8 +1539,18 @@ function firstOrderItem(order) {
 function orderTotal(order) {
     return order.total ?? order.items.reduce((sum, entry) => {
         const item = getMenuItem(entry.id);
-        return sum + (item ? item.price * entry.quantity : 0);
+        return sum + (item ? itemUnitPrice({
+            ...item,
+            chiliCount: entry.chiliCount ?? 0,
+            customization: entry.customization ?? entry.spice ?? item.customization?.default,
+        }) * entry.quantity : 0);
     }, 0);
+}
+
+function reviewStatusMarkup(order, fullWidth = false) {
+    const stars = `${'★'.repeat(order.review.rating)}${'☆'.repeat(5 - order.review.rating)}`;
+
+    return `<span class="review-status${fullWidth ? ' is-full-width' : ''}" role="status" aria-label="Rating sudah diberikan: ${order.review.rating} dari 5 bintang">✓ Rating <span class="food-rating-stars" aria-hidden="true">${stars}</span></span>`;
 }
 
 function orderDateLabel(order) {
@@ -698,14 +1577,20 @@ function renderOrderCard(order) {
     const quantity = order.items.reduce((sum, entry) => sum + entry.quantity, 0);
     const names = order.items.slice(0, 2).map((entry) => entry.name).join(', ');
     const additionalItems = order.items.length > 2 ? ` +${order.items.length - 2} menu` : '';
+    const fulfilmentSummary = [...new Set(order.items.map((entry) => (
+        fulfilmentOptions.includes(entry.fulfilment)
+            ? entry.fulfilment
+            : fulfilmentOptions.includes(order.fulfilment) ? order.fulfilment : defaultFulfilment
+    )))].join(' / ');
     const statusClass = {
         Diproses: 'is-processing',
-        'Siap diambil': 'is-ready',
         Selesai: 'is-complete',
     }[order.status] ?? '';
-    const reviewButton = order.status === 'Selesai' && !order.review
-        ? `<button class="mini-button" type="button" data-review="${escapeHtml(order.id)}">Beri ulasan</button>`
-        : '';
+    const reviewAction = order.status !== 'Selesai'
+        ? ''
+        : order.review
+            ? reviewStatusMarkup(order)
+            : `<button class="mini-button" type="button" data-review="${escapeHtml(order.id)}">Beri ulasan</button>`;
 
     return `
         <article class="order-card">
@@ -718,7 +1603,7 @@ function renderOrderCard(order) {
                 <div class="order-card-copy">
                     <h3>${escapeHtml(names)}${escapeHtml(additionalItems)}</h3>
                     <p>${escapeHtml(order.store)}</p>
-                    <p>${quantity} item · ${escapeHtml(order.fulfilment || 'Take away')}</p>
+                    <p>${quantity} item · ${escapeHtml(fulfilmentSummary)}</p>
                 </div>
                 <span class="order-status-badge ${statusClass}">${escapeHtml(order.status)}</span>
             </div>
@@ -729,7 +1614,7 @@ function renderOrderCard(order) {
             ${orderProgress(order.status)}
             <div class="order-card-footer">
                 ${order.status === 'Selesai' ? `<button class="secondary-button" type="button" data-reorder="${escapeHtml(order.id)}">Pesan lagi</button>` : ''}
-                ${reviewButton}
+                ${reviewAction}
                 <button class="primary-button order-detail-button" type="button" data-order-detail="${escapeHtml(order.id)}">Lihat detail</button>
             </div>
         </article>
@@ -744,12 +1629,10 @@ function renderOrders() {
 
         return order.status === state.filterStatus;
     });
-    const completedCount = state.orders.filter((order) => order.status === 'Selesai').length;
     const filters = [
         ['Semua', state.orders.length],
         ['Diproses', state.orders.filter((order) => order.status === 'Diproses').length],
-        ['Siap diambil', state.orders.filter((order) => order.status === 'Siap diambil').length],
-        ['Selesai', completedCount],
+        ['Selesai', state.orders.filter((order) => order.status === 'Selesai').length],
     ];
 
     return `
@@ -759,14 +1642,6 @@ function renderOrders() {
                 <div class="orders-heading">
                     <div><h1>Pesanan saya</h1><p>Pantau pesanan dan temukan kembali menu favoritmu.</p></div>
                     <span class="orders-heading-count">${state.orders.length} pesanan</span>
-                </div>
-                <div class="order-overview" aria-label="Ringkasan pesanan">
-                    <button class="order-overview-card${state.filterStatus === 'Semua' ? ' is-selected' : ''}" type="button" data-order-filter="Semua" aria-pressed="${state.filterStatus === 'Semua'}">
-                        <span class="order-overview-icon">▤</span><span><strong>${state.orders.length}</strong><small>Total</small></span>
-                    </button>
-                    <button class="order-overview-card${state.filterStatus === 'Selesai' ? ' is-selected' : ''}" type="button" data-order-filter="Selesai" aria-pressed="${state.filterStatus === 'Selesai'}">
-                        <span class="order-overview-icon is-complete">✓</span><span><strong>${completedCount}</strong><small>Selesai</small></span>
-                    </button>
                 </div>
             </div>
             <div class="order-list-heading"><h2>Riwayat pesanan</h2><span>${visibleOrders.length} ditampilkan</span></div>
@@ -788,7 +1663,7 @@ function renderOrderDetail() {
         return renderOrders();
     }
 
-    const statusIndex = ['Diproses', 'Siap diambil', 'Selesai'].indexOf(order.status);
+    const statusIndex = ['Diproses', 'Selesai'].indexOf(order.status);
 
     return `
         ${topbar('Detail Pesanan', { back: true })}
@@ -796,8 +1671,8 @@ function renderOrderDetail() {
             <div class="tracking-banner">
                 <small>Nomor antrean</small>
                 <strong>#${escapeHtml(order.id)}</strong>
-                <p>${order.status === 'Selesai' ? 'Pesanan sudah diambil.' : `Tunjukkan nomor antrean saat mengambil pesanan di ${escapeHtml(order.store)}.`}</p>
-                <div class="timeline">${['Diproses', 'Siap diambil', 'Selesai'].map((step, index) => `
+                <p>${order.status === 'Selesai' ? 'Pesanan sudah selesai.' : `Pesanan sedang diproses oleh ${escapeHtml(order.store)}.`}</p>
+                <div class="timeline">${['Diproses', 'Selesai'].map((step, index) => `
                     <span class="timeline-step${index <= statusIndex ? ' is-done' : ''}">${step}</span>
                 `).join('')}</div>
             </div>
@@ -805,17 +1680,31 @@ function renderOrderDetail() {
                 <h2>Ringkasan pesanan</h2>
                 ${order.items.map((entry) => {
                     const item = getMenuItem(entry.id);
-                    const options = [entry.customization ?? entry.spice, entry.note].filter(Boolean).map(escapeHtml).join(' · ');
-                    return item ? `<div class="detail-order-line"><img src="${item.image}" alt=""><div><strong>${entry.quantity} × ${escapeHtml(item.name)}</strong><small>${escapeHtml(order.store)}${options ? ` · ${options}` : ''}</small></div><span>${rupiah(item.price * entry.quantity)}</span></div>` : '';
+                    const options = [
+                        item?.chili
+                            ? chiliSummary(validChiliCount(entry.chiliCount) ? entry.chiliCount : 0)
+                            : entry.customization ?? entry.spice,
+                        entry.note,
+                    ].filter(Boolean).map(escapeHtml).join(' · ');
+                    const unitPrice = item ? itemUnitPrice({
+                        ...item,
+                        chiliCount: entry.chiliCount ?? 0,
+                        customization: entry.customization ?? entry.spice ?? item.customization?.default,
+                    }) : 0;
+                    const fulfilment = fulfilmentOptions.includes(entry.fulfilment)
+                        ? entry.fulfilment
+                        : fulfilmentOptions.includes(order.fulfilment) ? order.fulfilment : defaultFulfilment;
+                    return item ? `<div class="detail-order-line"><img src="${item.image}" alt=""><div><strong>${entry.quantity} × ${escapeHtml(item.name)}</strong><small>${escapeHtml(order.store)} · ${escapeHtml(fulfilment)}${options ? ` · ${options}` : ''}</small></div><span>${rupiah(unitPrice * entry.quantity)}</span></div>` : '';
                 }).join('')}
-                <div class="detail-info-row"><span>Cara menikmati</span><strong>${escapeHtml(order.fulfilment || 'Take away')}</strong></div>
                 <div class="detail-info-row"><span>Pembayaran</span><strong>QRIS · Simulasi</strong></div>
                 <div class="detail-info-row"><span>Total pesanan</span><strong>${rupiah(order.total)}</strong></div>
             </div>
         </section>
         <div class="sticky-bottom-action">
             ${order.status === 'Selesai'
-                ? `<button class="primary-button full-width" type="button" data-review="${escapeHtml(order.id)}">Beri ulasan</button>`
+                ? order.review
+                    ? reviewStatusMarkup(order, true)
+                    : `<button class="primary-button full-width" type="button" data-review="${escapeHtml(order.id)}">Beri ulasan</button>`
                 : `<button class="primary-button full-width" type="button" data-action="complete-order" data-id="${escapeHtml(order.id)}">Simulasikan pesanan selesai</button>`}
         </div>
     `;
@@ -979,10 +1868,12 @@ function render() {
     const screen = {
         login: renderLogin,
         home: renderHome,
+        store: renderStore,
         detail: renderDetail,
         cart: renderCart,
         payment: renderPayment,
         success: renderSuccess,
+        favorites: renderFavorites,
         orders: renderOrders,
         orderDetail: renderOrderDetail,
         review: renderReview,
@@ -1100,6 +1991,8 @@ function updateCart(itemId, amount) {
         }
         delete state.cartOptions[itemId];
         writeStorage(storageKeys.cartOptions, state.cartOptions);
+        delete state.cartFulfilments[itemId];
+        writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
     } else if (itemCartQuantity(item.id) + amount > item.stock) {
         showToast(`Stok ${item.name} hanya tersisa ${item.stock}.`);
         return;
@@ -1111,35 +2004,43 @@ function updateCart(itemId, amount) {
     render();
 }
 
-function addSelectedItem() {
-    const item = getMenuItem(state.selectedItem);
-    if (!item || item.stock < 1) {
-        showToast('Menu sedang habis.');
-        return;
+function updateStoreMenuQuantity(itemId, amount) {
+    const item = getMenuItem(itemId);
+    if (!item) {
+        return false;
     }
 
-    const quantity = state.selectedQuantity || 1;
-    const customization = item.customization ? state.selectedOption : '';
-    const note = state.itemNote.trim();
-    const lineId = cartLineId(item.id, customization, note);
-    if (itemCartQuantity(item.id) + quantity > item.stock) {
-        showToast(`Stok ${item.name} hanya tersisa ${item.stock}.`);
-        return;
+    const draft = state.menuDrafts[item.id] ?? {};
+    const customization = item.chili
+        ? validChiliCount(draft.chiliCount) ? draft.chiliCount : 0
+        : item.customization?.options?.includes(draft.customization)
+            ? draft.customization
+            : item.customization?.default ?? '';
+    const note = draft.note ?? '';
+    let lineId = cartLineId(item.id, customization, note);
+
+    if (amount < 0 && !state.cart[lineId]) {
+        lineId = Object.keys(state.cart).find((candidate) => cartProductId(candidate) === item.id) ?? lineId;
     }
 
-    state.cart[lineId] = (state.cart[lineId] ?? 0) + quantity;
-    state.cartNotes ??= {};
-    state.cartNotes[lineId] = note;
-    if (item.customization) {
-        state.cartOptions[lineId] = customization;
+    if (amount > 0) {
+        if (itemCartQuantity(item.id) + amount > item.stock) {
+            showToast(`Stok ${item.name} hanya tersisa ${itemRemainingStock(item)} porsi.`);
+            return false;
+        }
+
+        if (item.customization || item.chili) {
+            state.cartOptions[lineId] = customization;
+            writeStorage(storageKeys.cartOptions, state.cartOptions);
+        }
+        state.cartNotes[lineId] = note;
+        writeStorage(storageKeys.cartNotes, state.cartNotes);
+        state.cartFulfilments[lineId] = state.cartFulfilments[lineId] ?? defaultFulfilment;
+        writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
     }
-    writeStorage(storageKeys.cart, state.cart);
-    writeStorage(storageKeys.cartNotes, state.cartNotes);
-    writeStorage(storageKeys.cartOptions, state.cartOptions);
-    state.selectedQuantity = 0;
-    state.itemNote = '';
-    showToast(`${item.name} ditambahkan ke keranjang.`);
-    navigate('cart');
+
+    updateCart(lineId, amount);
+    return true;
 }
 
 function startCheckout() {
@@ -1148,11 +2049,16 @@ function startCheckout() {
         return;
     }
 
+    const unavailableItem = menuItems.find((item) => itemCartQuantity(item.id) > item.stock);
+    if (unavailableItem) {
+        showToast(`Stok ${unavailableItem.name} tidak cukup. Kurangi jumlahnya di keranjang.`);
+        return;
+    }
+
     state.pendingGroups = groupedCart().map((group, index) => ({
         ...group,
         id: `${String.fromCharCode(65 + index)}-${String(24 + state.orders.length).padStart(3, '0')}`,
-        total: group.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-        fulfilment: state.fulfilment,
+        total: group.items.reduce((sum, item) => sum + itemUnitPrice(item) * item.quantity, 0),
         status: 'Diproses',
         createdAt: new Date().toISOString(),
     }));
@@ -1170,22 +2076,46 @@ function confirmPayment() {
         showToast('Pembayaran dibatalkan. Kembali ke keranjang untuk mencoba lagi.');
         return;
     }
+    if (state.paymentState === 'completed') {
+        return;
+    }
 
+    state.paymentState = 'completed';
+    state.pendingGroups.forEach((group) => {
+        group.items.forEach((entry) => {
+            const item = getMenuItem(entry.id);
+            if (item) {
+                item.stock = Math.max(0, item.stock - entry.quantity);
+            }
+        });
+    });
+    persistMenuStock();
     state.orders = [...state.pendingGroups, ...state.orders];
     state.cart = {};
     state.cartNotes = {};
     state.cartOptions = {};
+    state.cartFulfilments = {};
     writeStorage(storageKeys.orders, state.orders);
     writeStorage(storageKeys.cart, state.cart);
     writeStorage(storageKeys.cartNotes, state.cartNotes);
     writeStorage(storageKeys.cartOptions, state.cartOptions);
+    writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
     navigate('success');
 }
 
 function back() {
+    if (state.view === 'store') {
+        state.selectedStore = null;
+        state.category = 'Semua';
+        navigate('home');
+        return;
+    }
+
     const previous = state.view === 'review' ? state.returnView : {
-        detail: 'home',
-        cart: state.returnView === 'payment' ? 'payment' : 'home',
+        detail: state.detailReturnView,
+        cart: state.returnView === 'payment'
+            ? 'payment'
+            : ['store', 'favorites'].includes(state.returnView) ? state.returnView : 'home',
         payment: 'cart',
         orders: 'home',
         orderDetail: 'orders',
@@ -1210,7 +2140,35 @@ root.addEventListener('click', (event) => {
         const tab = target.dataset.tab;
         state.activeTab = tab;
         state.filterStatus = 'Semua';
-        navigate(tab === 'Beranda' ? 'home' : tab === 'Pesanan' ? 'orders' : 'profile');
+        if (tab === 'Beranda' || tab === 'Favorit') {
+            state.selectedStore = null;
+            if (tab === 'Beranda') {
+                state.category = 'Semua';
+            }
+        }
+        navigate({
+            Beranda: 'home',
+            Favorit: 'favorites',
+            Pesanan: 'orders',
+            Profil: 'profile',
+        }[tab] ?? 'home');
+        return;
+    }
+
+    if (target.matches('[data-favorite-toggle]')) {
+        const item = getMenuItem(target.dataset.favoriteToggle);
+        if (!item) {
+            showToast('Menu tidak ditemukan.');
+            return;
+        }
+
+        const isFavorite = state.favorites.includes(item.id);
+        state.favorites = isFavorite
+            ? state.favorites.filter((id) => id !== item.id)
+            : [...state.favorites, item.id];
+        writeStorage(storageKeys.favorites, state.favorites);
+        showToast(isFavorite ? 'Menu dihapus dari favorit.' : 'Menu ditambahkan ke favorit.');
+        render();
         return;
     }
 
@@ -1220,27 +2178,75 @@ root.addEventListener('click', (event) => {
         return;
     }
 
+    if (target.matches('[data-slide]')) {
+        setHeroSlide(Number(target.dataset.slide));
+        return;
+    }
+
+    if (target.matches('[data-detail-quantity]')) {
+        const item = getMenuItem(state.selectedItem);
+        const nextQuantity = state.selectedQuantity + Number(target.dataset.detailQuantity);
+        if (!item || nextQuantity < 1 || nextQuantity > itemRemainingStock(item)) {
+            return;
+        }
+
+        state.selectedQuantity = nextQuantity;
+        render();
+        return;
+    }
+
+    if (target.matches('[data-store-quantity]')) {
+        const item = getMenuItem(target.dataset.id);
+        const amount = Number(target.dataset.storeQuantity);
+        if (amount > 0 && hasMenuCustomization(item)) {
+            openMenuDetail(item, { returnView: state.view === 'favorites' ? 'favorites' : 'store' });
+        } else {
+            updateStoreMenuQuantity(target.dataset.id, amount);
+        }
+        return;
+    }
+
+    if (target.matches('[data-store]')) {
+        state.selectedStore = target.dataset.store;
+        state.category = 'Semua';
+        navigate('store');
+        return;
+    }
+
     if (target.matches('[data-item]')) {
         const item = getMenuItem(target.dataset.item);
         if (!item) {
             return;
         }
-        state.selectedItem = item.id;
-        state.selectedQuantity = 0;
-        state.selectedOption = item.customization?.default ?? '';
-        state.itemNote = '';
-        navigate('detail');
+        openMenuDetail(item, { returnView: state.view === 'favorites' ? 'favorites' : 'store' });
         return;
     }
 
-    if (target.matches('[data-customization]')) {
-        state.selectedOption = target.dataset.customization;
-        render();
+    if (target.matches('[data-cart-add-variant]')) {
+        const lineId = target.dataset.cartAddVariant;
+        const item = getMenuItem(cartProductId(lineId));
+        if (!hasMenuCustomization(item) || !state.cart[lineId]) {
+            return;
+        }
+
+        openMenuDetail(item, {
+            chiliCount: state.cartOptions[lineId],
+            customization: state.cartOptions[lineId],
+            note: state.cartNotes[lineId] ?? '',
+            returnView: 'cart',
+        });
         return;
     }
 
-    if (target.matches('[data-fulfilment]')) {
-        state.fulfilment = target.dataset.fulfilment;
+    if (target.matches('[data-cart-fulfilment]')) {
+        const lineId = target.dataset.cartFulfilment;
+        const fulfilment = target.dataset.fulfilment;
+        if (!state.cart[lineId] || !fulfilmentOptions.includes(fulfilment)) {
+            return;
+        }
+
+        state.cartFulfilments[lineId] = fulfilment;
+        writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
         render();
         return;
     }
@@ -1258,6 +2264,8 @@ root.addEventListener('click', (event) => {
         }
         delete state.cartOptions[target.dataset.remove];
         writeStorage(storageKeys.cartOptions, state.cartOptions);
+        delete state.cartFulfilments[target.dataset.remove];
+        writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
         writeStorage(storageKeys.cart, state.cart);
         render();
         return;
@@ -1305,14 +2313,22 @@ root.addEventListener('click', (event) => {
                     const customization = item.customization
                         ? entry.customization ?? entry.spice ?? item.customization.default
                         : '';
+                    const cartCustomization = item.chili
+                        ? validChiliCount(entry.chiliCount) ? entry.chiliCount : 0
+                        : customization;
                     const note = entry.note ?? '';
-                    const lineId = cartLineId(item.id, customization, note);
+                    const lineId = cartLineId(item.id, cartCustomization, note);
                     const availableStock = Math.max(0, item.stock - itemCartQuantity(item.id));
                     const quantity = Math.min(availableStock, entry.quantity);
                     if (quantity > 0) {
+                        if (!state.cart[lineId]) {
+                            state.cartFulfilments[lineId] = fulfilmentOptions.includes(entry.fulfilment)
+                                ? entry.fulfilment
+                                : fulfilmentOptions.includes(order.fulfilment) ? order.fulfilment : defaultFulfilment;
+                        }
                         state.cart[lineId] = (state.cart[lineId] ?? 0) + quantity;
-                        if (item.customization) {
-                            state.cartOptions[lineId] = customization;
+                        if (item.customization || item.chili) {
+                            state.cartOptions[lineId] = cartCustomization;
                         }
                         state.cartNotes[lineId] = note;
                     }
@@ -1321,6 +2337,7 @@ root.addEventListener('click', (event) => {
             writeStorage(storageKeys.cart, state.cart);
             writeStorage(storageKeys.cartOptions, state.cartOptions);
             writeStorage(storageKeys.cartNotes, state.cartNotes);
+            writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
             state.returnView = 'home';
             navigate('cart');
         }
@@ -1332,28 +2349,35 @@ root.addEventListener('click', (event) => {
 
         if (action === 'back') {
             back();
+        } else if (action === 'save-menu-detail') {
+            const item = getMenuItem(state.selectedItem);
+            if (!item) {
+                return;
+            }
+
+            state.menuDrafts[item.id] = {
+                chiliCount: item.chili && validChiliCount(state.selectedChilies) ? state.selectedChilies : 0,
+                customization: state.selectedCustomization,
+                note: state.selectedNote,
+            };
+            const quantity = state.selectedQuantity;
+            if (updateStoreMenuQuantity(item.id, quantity)) {
+                navigate(state.detailReturnView);
+                showToast(`${quantity} porsi ${item.name} ditambahkan ke keranjang.`);
+            }
         } else if (action === 'open-cart') {
-            state.returnView = 'home';
+            state.returnView = ['store', 'favorites'].includes(state.view) ? state.view : 'home';
             navigate('cart');
         } else if (action === 'go-home') {
             state.activeTab = 'Beranda';
+            state.selectedStore = null;
             navigate('home');
-        } else if (action === 'scroll-menu') {
-            document.querySelector('#catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (action === 'scroll-restaurants') {
+            document.querySelector('#restaurant-catalogue')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else if (action === 'go-orders') {
             state.activeTab = 'Pesanan';
             state.filterStatus = 'Semua';
             navigate('orders');
-        } else if (action === 'quick-add') {
-            const item = getMenuItem(state.selectedItem);
-            const remainingStock = item ? item.stock - itemCartQuantity(item.id) : 0;
-            state.selectedQuantity = Math.min(remainingStock, state.selectedQuantity + 1);
-            render();
-        } else if (action === 'quick-remove') {
-            state.selectedQuantity = Math.max(0, state.selectedQuantity - 1);
-            render();
-        } else if (action === 'add-detail') {
-            addSelectedItem();
         } else if (action === 'checkout') {
             startCheckout();
         } else if (action === 'cancel-payment') {
@@ -1368,7 +2392,6 @@ root.addEventListener('click', (event) => {
             state.paymentState = 'pending';
             render();
         } else if (action === 'back-to-cart') {
-            state.returnView = 'home';
             navigate('cart');
         } else if (action === 'modal-cancel') {
             state.modal = null;
@@ -1457,14 +2480,51 @@ root.addEventListener('input', (event) => {
         const input = document.querySelector('[data-search]');
         input?.focus();
         input?.setSelectionRange(cursor, cursor);
-    } else if (event.target.matches('[data-item-note]')) {
-        state.itemNote = event.target.value;
     } else if (event.target.matches('[data-review-comment]')) {
         state.reviewComment = event.target.value;
+    } else if (event.target.matches('[data-item-note]')) {
+        state.selectedNote = event.target.value;
+        state.menuDrafts[state.selectedItem] = {
+            chiliCount: state.selectedChilies,
+            customization: state.selectedCustomization,
+            note: state.selectedNote,
+        };
     } else if (event.target.matches('#login-nim')) {
         state.loginNim = event.target.value;
     } else if (event.target.matches('#login-password')) {
         state.loginPassword = event.target.value;
+    }
+});
+
+root.addEventListener('change', (event) => {
+    if (event.target.matches('[data-chili-level]')) {
+        const item = getMenuItem(state.selectedItem);
+        const selectedChilies = Number(event.target.value);
+        if (!item?.chili || !validChiliCount(selectedChilies)) {
+            return;
+        }
+
+        state.selectedChilies = selectedChilies;
+        state.menuDrafts[state.selectedItem] = {
+            chiliCount: state.selectedChilies,
+            customization: state.selectedCustomization,
+            note: state.selectedNote,
+        };
+        render();
+    } else if (event.target.matches('[data-item-customization]')) {
+        const item = getMenuItem(state.selectedItem);
+        const customization = event.target.value;
+        if (!item || !item.customization?.options?.includes(customization)) {
+            return;
+        }
+
+        state.selectedCustomization = customization;
+        state.menuDrafts[state.selectedItem] = {
+            chiliCount: state.selectedChilies,
+            customization: state.selectedCustomization,
+            note: state.selectedNote,
+        };
+        render();
     }
 });
 
@@ -1514,4 +2574,10 @@ state.cartOptions = validCartOptions(readStorage(
     storageKeys.cartOptions,
     readStorage(storageKeys.legacyCartSpice, {}),
 ));
+state.cartFulfilments = validCartFulfilments(readStorage(
+    storageKeys.cartFulfilments,
+    {},
+), state.cart);
+writeStorage(storageKeys.cartFulfilments, state.cartFulfilments);
 render();
+window.setInterval(advanceHeroSlide, 5000);

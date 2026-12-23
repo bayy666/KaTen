@@ -11,7 +11,8 @@ class StorefrontTest extends TestCase
         $response = $this->get(route('storefront'));
 
         $response->assertOk()
-            ->assertSee('KanTen — Makanan Rumahan')
+            ->assertSee('KanTen — Pesan Makanan Kampus')
+            ->assertDontSee('Makanan rumahan')
             ->assertSee('id="app-root"', false);
     }
 }
